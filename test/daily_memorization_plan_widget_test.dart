@@ -13,11 +13,9 @@ void main() {
     final session = Session.of(ctx);
     await session.store.changeDailyGoal(3);
 
-    Navigator.of(ctx).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const DailyMemorizationPlanPage(),
-      ),
-    );
+    await t.tap(find.text('Mulai Menghafal'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('open-daily-plan')));
     await t.pumpAndSettle();
     expect(find.text('Rencana hafalan harian'), findsOneWidget);
     expect(find.byKey(const Key('daily-plan-verse-1:1')), findsOneWidget);
