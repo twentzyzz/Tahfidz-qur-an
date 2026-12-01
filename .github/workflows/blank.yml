@@ -40,6 +40,8 @@ jobs:
         run: flutter analyze
       - name: Run tests
         run: flutter test
+      - name: Build debug APK
+        run: flutter build apk --debug
       - name: Build release APK for testing (debug signing)
         run: flutter build apk --release
       - name: Upload APK

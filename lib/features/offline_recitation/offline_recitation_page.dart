@@ -48,6 +48,18 @@ String recitationReason(BuildContext c, String code) => switch (code) {
     'Transkrip kosong atau rentang terlalu panjang. Pilih ayat lebih pendek dan ulangi.',
     'Transcript is empty or the range is too long. Choose a shorter passage and retry.',
   ),
+  'unexpectedScript' => c.t(
+    'Model tidak menghasilkan transkrip Arab yang dapat ditampilkan. Ulangi dengan rentang pendek di tempat tenang, atau lanjutkan latihan manual.',
+    'The model produced no usable Arabic transcript. Try a short passage in a quiet place, or continue manual practice.',
+  ),
+  'playbackFailed' => c.t(
+    'Rekaman tidak dapat diputar. Coba putar lagi, proses offline, atau hapus rekaman.',
+    'The recording could not be played. Try playing it again, process offline, or delete it.',
+  ),
+  'recordingFailed' => c.t(
+    'Perekaman gagal. Coba rekam ulang atau lanjutkan latihan manual.',
+    'Recording failed. Try recording again or continue manual practice.',
+  ),
   _ => c.t(
     'Proses lokal belum berhasil. Tutup aplikasi lain bila memori terbatas, lalu coba lagi atau gunakan latihan manual.',
     'Local processing failed. Close other apps if memory is limited, then retry or use manual practice.',
@@ -97,6 +109,8 @@ class _OfflineRecitationPageState extends State<OfflineRecitationPage>
         [
           RecitationPhase.recording,
           RecitationPhase.starting,
+          RecitationPhase.recorded,
+          RecitationPhase.processing,
         ].contains(controller.phase)) {
       unawaited(controller.cancel());
     }
@@ -306,17 +320,19 @@ class _OfflineRecitationPageState extends State<OfflineRecitationPage>
               style: Theme.of(c).textTheme.headlineSmall,
             ),
             Text(recitationReason(c, result.reason)),
-            Text(
-              c.t(
-                'Transkrip model (bisa keliru)',
-                'Model transcript (may be wrong)',
+            if (controller.recognition!.text.isNotEmpty) ...[
+              Text(
+                c.t(
+                  'Transkrip model (bisa keliru)',
+                  'Model transcript (may be wrong)',
+                ),
               ),
-            ),
-            SelectableText(
-              controller.recognition!.text,
-              textDirection: TextDirection.rtl,
-              style: AppTypography.arabic.copyWith(fontSize: 26, height: 1.8),
-            ),
+              SelectableText(
+                controller.recognition!.text,
+                textDirection: TextDirection.rtl,
+                style: AppTypography.arabic.copyWith(fontSize: 26, height: 1.8),
+              ),
+            ],
             for (final difference in result.differences)
               ListTile(
                 title: Text(

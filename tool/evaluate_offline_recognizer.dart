@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:tahfidz_quran/services/offline_recitation/arabic_text.dart';
+import 'package:tahfidz_quran/services/offline_recitation/recognition.dart';
 import 'package:tahfidz_quran/services/offline_recitation/text_metrics.dart';
 import 'package:tahfidz_quran/services/offline_recitation/worker.dart';
 
@@ -19,6 +20,8 @@ void main(List<String> args) {
       characters = 0,
       total = 0,
       failed = 0;
+  final reasons = <String, int>{};
+  final latencies = <int>[];
   for (final line in dataset.readAsLinesSync().where(
     (line) => line.trim().isNotEmpty,
   )) {
@@ -28,12 +31,33 @@ void main(List<String> args) {
         'Every sample must record its source/permission in license.',
       );
     }
+    final referenceText = row['reference'] as String;
+    final reference = arabicWords(referenceText);
+    if (reference.isEmpty) {
+      throw ArgumentError('Reference must contain Arabic words.');
+    }
     final path = File.fromUri(
       dataset.parent.uri.resolve(row['audio'] as String),
     ).path;
     final watch = Stopwatch()..start();
-    final result = recognizeWhisper(args[0], path);
-    final reference = arabicWords(row['reference'] as String);
+    RecognitionResult result;
+    try {
+      result = recognizeWhisper(args[0], path);
+    } on Exception {
+      result = const RecognitionResult(
+        text: '',
+        model: offlineModelId,
+        reason: 'inferenceFailed',
+      );
+    } on StateError {
+      result = const RecognitionResult(
+        text: '',
+        model: offlineModelId,
+        reason: 'inferenceFailed',
+      );
+    }
+    watch.stop();
+    latencies.add(watch.elapsedMilliseconds);
     final heard = arabicWords(result.text);
     final expectedCharacters = normalizeArabic(row['reference'] as String)
         .replaceAll(' ', '')
@@ -43,9 +67,6 @@ void main(List<String> args) {
         .replaceAll(' ', '')
         .runes
         .toList();
-    if (reference.isEmpty) {
-      throw ArgumentError('Reference must contain Arabic words.');
-    }
     final we = editDistance(reference, heard),
         ce = editDistance(expectedCharacters, heardCharacters);
     wordEdits += we;
@@ -53,7 +74,11 @@ void main(List<String> args) {
     characterEdits += ce;
     characters += expectedCharacters.length;
     total++;
-    if (result.reason != null) failed++;
+    final reason = result.reason;
+    if (reason != null) {
+      failed++;
+      reasons.update(reason, (count) => count + 1, ifAbsent: () => 1);
+    }
     stdout.writeln(
       jsonEncode({
         'id': row['id'],
@@ -65,12 +90,20 @@ void main(List<String> args) {
       }),
     );
   }
+  latencies.sort();
+  int? percentile(double fraction) => latencies.isEmpty
+      ? null
+      : latencies[(latencies.length * fraction).ceil() - 1];
   stdout.writeln(
     jsonEncode({
       'samples': total,
+      'model': offlineModelId,
       'wer': words == 0 ? null : wordEdits / words,
       'cer': characters == 0 ? null : characterEdits / characters,
       'failedAudio': failed,
+      'failuresByReason': reasons,
+      'latencyP50Ms': percentile(0.50),
+      'latencyP95Ms': percentile(0.95),
       'abstentions': total,
       'falsePositiveRate': null,
       'note': 'No calibrated verdicts: false-positive rate is undefined, not zero. No raw audio/transcripts stored.',

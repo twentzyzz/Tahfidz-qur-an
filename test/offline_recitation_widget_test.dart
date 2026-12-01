@@ -7,6 +7,45 @@ import 'widget_test.dart' show boot;
 import 'offline_recitation_test.dart' show FakeRecitationDevice, sampleVerses;
 
 void main() {
+  testWidgets('Backgrounding discards a recording awaiting processing', (
+    t,
+  ) async {
+    await boot(t);
+    final device = FakeRecitationDevice();
+    final context = t.element(find.byType(Scaffold).first);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            OfflineRecitationPage(verses: sampleVerses, device: device),
+      ),
+    );
+    await t.pumpAndSettle();
+
+    for (final label in ['Mulai rekam', 'Hentikan rekaman']) {
+      await t.ensureVisible(find.text(label));
+      await t.pumpAndSettle();
+      await t.tap(find.text(label));
+      await t.pumpAndSettle();
+    }
+    expect(find.text('Proses offline'), findsOneWidget);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        t.binding.handleAppLifecycleStateChanged(state);
+      }
+    await t.pumpAndSettle();
+    expect(device.removed, isTrue);
+    expect(find.text('Proses offline'), findsNothing);
+    expect(find.text('Mulai rekam'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pumpAndSettle();
+  });
+
   testWidgets('Microphone denial is visible and retry remains available', (
     t,
   ) async {

@@ -61,8 +61,7 @@ class RecitationController extends ChangeNotifier {
     try {
       await device.startRecording();
       if (_disposed || generation != _generation) {
-        final path = await device.stopRecording();
-        if (path != null) await device.removeRecording(path);
+        clip = await device.stopRecording();
         return;
       }
       phase = RecitationPhase.recording;
@@ -72,6 +71,7 @@ class RecitationController extends ChangeNotifier {
         if (seconds >= 20) unawaited(stop());
       });
     } catch (e) {
+      if (_disposed || generation != _generation) return;
       error = e is RecitationFailure ? e.code : 'recordingFailed';
       phase = RecitationPhase.ready;
     }
@@ -121,6 +121,7 @@ class RecitationController extends ChangeNotifier {
     final path = clip!;
     try {
       await device.stopPlayback();
+      if (_disposed || generation != _generation) return;
       final result = await device.recognize(path);
       if (_disposed || generation != _generation) return;
       recognition = result;
@@ -136,9 +137,14 @@ class RecitationController extends ChangeNotifier {
         await device.removeRecording(path);
         clip = null;
       } catch (_) {
-        error = 'deleteFailed';
+        if (generation == _generation) {
+          error = 'deleteFailed';
+          recognition = null;
+          alignment = null;
+          phase = RecitationPhase.error;
+        }
       }
-      _notify();
+      if (generation == _generation) _notify();
     }
   }
 
@@ -154,24 +160,34 @@ class RecitationController extends ChangeNotifier {
     try {
       await _prepareOperation;
       await _recordOperation;
-      await device.stopPlayback();
       if (old == RecitationPhase.recording) {
         clip = await device.stopRecording() ?? clip;
       }
       // Native decode cannot be interrupted safely. Wait for its finally block
       // to free native model/stream, discard its result, then allow another run.
       await _operation;
-      if (clip != null) await device.removeRecording(clip!);
+      await _discardClip();
       clip = null;
       recognition = null;
       alignment = null;
       error = null;
       phase = RecitationPhase.ready;
-    } catch (_) {
-      error = 'deleteFailed';
+    } catch (e) {
+      error = e is RecitationFailure ? e.code : 'deleteFailed';
       phase = RecitationPhase.error;
     }
     _notify();
+  }
+
+  Future<void> _discardClip() async {
+    try {
+      await device.stopPlayback();
+    } catch (_) {
+      throw const RecitationFailure('playbackFailed');
+    } finally {
+      if (clip != null) await device.removeRecording(clip!);
+      clip = null;
+    }
   }
 
   @override
