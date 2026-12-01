@@ -175,4 +175,28 @@ void main() {
     expect(AppStore(store.prefs).map('progress')['1:1'], 'done');
   });
 
+  test('Automatic daily plan survives backup and invalid plans are rejected', () async {
+    await store.set('dailyPlanSurah', 1);
+    await store.set('dailyMemorizationPlan', {
+      'date': '2026-12-01',
+      'surah': 1,
+      'goal': 3,
+      'refs': ['1:1', '1:2', '1:3'],
+    });
+    final backup = BackupService.inspect(BackupService.export(store));
+    expect(backup.data['dailyPlanSurah'], 1);
+    expect(backup.data['dailyMemorizationPlan']['refs'], ['1:1', '1:2', '1:3']);
+
+    await store.set('dailyMemorizationPlan', {
+      'date': '2026-12-01',
+      'surah': 1,
+      'goal': 3,
+      'refs': ['999:1'],
+    });
+    expect(
+      () => BackupService.inspect(BackupService.export(store)),
+      throwsFormatException,
+    );
+  });
+
 }

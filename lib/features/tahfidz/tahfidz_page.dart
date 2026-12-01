@@ -5,6 +5,7 @@ import '../../l10n/app_strings.dart';
 import 'review_page.dart';
 import 'verse_quiz_page.dart';
 import 'flashcard_page.dart';
+import 'daily_memorization_plan_page.dart';
 import '../surah/surah_list_page.dart';
 
 class TahfidzPage extends StatelessWidget {
@@ -39,6 +40,23 @@ class TahfidzPage extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const Key('open-daily-plan'),
+            onPressed: () => Navigator.push(
+              c,
+              MaterialPageRoute<void>(
+                builder: (_) => const DailyMemorizationPlanPage(),
+              ),
+            ),
+            icon: const Icon(Icons.today_outlined),
+            label: Text(c.t('Target Hafalan Otomatis', 'Automatic daily plan')),
           ),
         ),
       ),
