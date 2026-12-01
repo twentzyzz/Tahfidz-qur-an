@@ -5,6 +5,7 @@ import '../../l10n/app_strings.dart';
 import 'review_page.dart';
 import 'verse_quiz_page.dart';
 import 'flashcard_page.dart';
+import 'daily_memorization_plan_page.dart';
 import '../surah/surah_list_page.dart';
 
 class TahfidzPage extends StatelessWidget {
@@ -14,7 +15,16 @@ class TahfidzPage extends StatelessWidget {
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-        child: Container(
+        child: InkWell(
+          key: const Key('open-daily-plan'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => Navigator.push(
+            c,
+            MaterialPageRoute<void>(
+              builder: (_) => const DailyMemorizationPlanPage(),
+            ),
+          ),
+          child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
@@ -31,7 +41,7 @@ class TahfidzPage extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  c.t('Hafalkan satu ayat hari ini', 'Memorize one verse today'),
+                  c.t('Target Hafalan Otomatis', 'Automatic daily plan'),
                   style: Theme.of(c).textTheme.titleMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -39,6 +49,7 @@ class TahfidzPage extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
