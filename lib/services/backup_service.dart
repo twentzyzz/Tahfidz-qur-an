@@ -152,7 +152,7 @@ class BackupService {
         )) {
       throw const FormatException('Data flashcard tidak valid.');
     }
-    // The generated plan is a suggestion, but still needs safe backup input.
+    // A daily plan must not introduce invalid verse references on restore.
     final selectedSurah = data['dailyPlanSurah'];
     if (selectedSurah != null &&
         (selectedSurah is! int || selectedSurah < 1 || selectedSurah > 114)) {
@@ -162,48 +162,7 @@ class BackupService {
     if (dailyPlan != null) {
       if (dailyPlan is! Map ||
           dailyPlan['date'] is! String ||
-          !RegExp(r'^\d{4}-\d{2}-\d{2}
-    final quiz = data['quizHistory'] as List? ?? [];
-    if (quiz.length > 200 ||
-        quiz.any((item) => QuizAttempt.tryParse(item) == null) ||
-        quiz.whereType<Map>().map((e) => e['id']).toSet().length != quiz.length) {
-      throw const FormatException('Riwayat nilai kuis tidak valid.');
-    }
-    final history = data['history'] as List? ?? [];
-    if (history.any((e) =>
-        e is! Map ||
-        e['ref'] is! String ||
-        !_validRef(e['ref'] as String) ||
-        e['status'] is! String ||
-        !{'done', 'learning', 'none'}.contains(e['status']) ||
-        e['time'] is! String)) {
-      throw const FormatException('Riwayat hafalan tidak valid.');
-    }
-  }
-
-  static bool _validRef(String ref) {
-    final m = RegExp(r'^(\d{1,3}):(\d{1,3})$').firstMatch(ref);
-    if (m == null) return false;
-    final surah = int.parse(m.group(1)!);
-    final ayah = int.parse(m.group(2)!);
-    return surah >= 1 && surah <= 114 && ayah >= 1 && ayah <= 286;
-  }
-}
-
-class BackupPreview {
-  const BackupPreview({
-    required this.createdAt,
-    required this.data,
-    required this.memorized,
-    required this.learning,
-    required this.bookmarks,
-  });
-
-  final DateTime createdAt;
-  final Map<String, dynamic> data;
-  final int memorized, learning, bookmarks;
-}
-).hasMatch(dailyPlan['date'] as String) ||
+          !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(dailyPlan['date'] as String) ||
           dailyPlan['surah'] is! int ||
           (dailyPlan['surah'] as int) < 1 ||
           (dailyPlan['surah'] as int) > 114 ||

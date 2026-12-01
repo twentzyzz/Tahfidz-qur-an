@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tahfidz_quran/app/session.dart';
+import 'package:tahfidz_quran/services/practice_store.dart';
 import 'package:tahfidz_quran/features/tahfidz/daily_memorization_plan_page.dart';
 
 import 'widget_test.dart' show boot;

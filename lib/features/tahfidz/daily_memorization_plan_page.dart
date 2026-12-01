@@ -79,7 +79,7 @@ class _DailyMemorizationPlanPageState extends State<DailyMemorizationPlanPage> {
                               const SizedBox(height: 10),
                               LinearProgressIndicator(
                                 value: plan.refs.isEmpty
-                                    ? 0
+                                    ? 0.0
                                     : completed / plan.refs.length,
                               ),
                               const SizedBox(height: 6),
