@@ -117,7 +117,9 @@ class _MushafReaderState extends State<MushafReader> {
         player.verses.last.ref == widget.verses.last.ref;
     if (audioVerse == null || !fullSurah) {
       _lastAudioRef = null;
-      if (_audioSlides) setState(() => _audioSlides = false);
+      if (_audioSlides) {
+        setState(() => _audioSlides = false);
+      }
       return;
     }
     if (player.loading) {
