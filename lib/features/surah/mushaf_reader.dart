@@ -140,7 +140,9 @@ class _MushafReaderState extends State<MushafReader> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_audioSlides ||
-          _player?.current?.ref != audioVerse.ref) return;
+          _player?.current?.ref != audioVerse.ref) {
+        return;
+      }
       final leaf = leaves.indexWhere(
         (items) => items.any((verse) => verse.ref == audioVerse.ref),
       );
