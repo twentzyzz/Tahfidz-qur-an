@@ -28,8 +28,16 @@ void main() {
       await t.pumpAndSettle();
     }
     expect(find.text('Proses offline'), findsOneWidget);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        t.binding.handleAppLifecycleStateChanged(state);
+      }
     await t.pumpAndSettle();
     expect(device.removed, isTrue);
     expect(find.text('Proses offline'), findsNothing);

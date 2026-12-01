@@ -6,6 +6,22 @@ M4 berbasis `main` `f6c37c3`. Validasi historis di bawah berasal dari versi sebe
 
 Whisper Tiny dan parameter pengenalannya tetap sama. Filter WAV dan aksara menangani input atau keluaran yang jelas tidak dapat digunakan. Akurasi lintas penutur dan perangkat, tajwid, serta makhraj masih memerlukan pengujian dengan anotasi guru.
 
+### Benchmark Windows x64, 1 Desember 2026
+
+| Masukan | `main` WER / CER | M4 WER / CER | Hasil M4 |
+| --- | --- | --- | --- |
+| Tilawah Al-Baqarah 2:156, satu penutur | 90,0% / 33,3% | 90,0% / 33,3% | Belum dapat dinilai |
+| Hening satu detik | — | — | `silence` |
+| Berkas hilang | — | — | `invalidAudio` |
+
+Sampel tilawah adalah rekaman Aaqib Azeez (Atcovi), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), dari [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Al-Baqarah_verse_156.mp3). SHA-256 MP3 `72d26803da40af47bf6b9d8eed5a90fa044e56167097ddd30ca0796d5622ce9e`. Referensi mengikuti [takarir Arab](https://commons.wikimedia.org/wiki/TimedText:Al-Baqarah_verse_156.mp3.ar.srt). Konversi lokal: `ffmpeg -i input.mp3 -ac 1 -ar 16000 -c:a pcm_s16le output.wav`. Audio dan transkrip tidak dimasukkan ke Git. Kontrol sintetis dipisahkan dari angka tilawah pada tabel.
+
+Kedua versi memakai model dan rekaman yang sama, evaluator dikompilasi dengan Dart 3.14.0, dan DLL sherpa/ONNX 1.28.2 dari paket `sherpa_onnx_windows` 2.0.1 diletakkan di samping executable evaluator. Ini juga menghindari konflik dengan ONNX 1.17.1 di System32 pada mesin uji. Gunakan `dart compile exe tool/evaluate_offline_recognizer.dart -o <folder-uji>/evaluate.exe`, salin seluruh DLL x64 paket tersebut ke folder uji, lalu jalankan executable dengan direktori model dan manifest JSONL sebagai argumen.
+
+Satu proses M4 membutuhkan 6,67 detik untuk sampel tilawah, termasuk pemuatan model. Pengukuran ini tidak mendukung klaim perubahan performa atau akurasi umum dan tidak mengukur mikrofon atau perangkat Android. Evaluator mengembalikan false-positive rate `null`.
+
+### Uji dan sinkronisasi Android Studio
+
 Untuk meninjau draf di Windows, buat checkout terpisah agar perubahan Android Studio yang masih lokal tetap tersedia:
 
 ```powershell
