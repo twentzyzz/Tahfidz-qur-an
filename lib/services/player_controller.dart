@@ -67,6 +67,7 @@ class PlayerController extends ChangeNotifier {
       // Only complete cached files are playable; otherwise stream as before.
       final uris = <Uri>[];
       for (final verse in input) {
+        if (token != generation) return;
         final cached = await offlineAudio?.cachedUri(verse, voice);
         final remote = verse.audio[voice];
         if (cached == null && remote == null) {
@@ -105,6 +106,7 @@ class PlayerController extends ChangeNotifier {
       if (autoplay) {
         unawaited(
           engine.play().catchError((Object e) {
+            if (token != generation) return;
             failed = true;
             notifyListeners();
           }),
@@ -160,6 +162,7 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> toggle() async {
+    final token = generation;
     try {
       if (playing) {
         await engine.pause();
@@ -169,6 +172,7 @@ class PlayerController extends ChangeNotifier {
         }
         unawaited(
           engine.play().catchError((Object e) {
+            if (token != generation) return;
             failed = true;
             notifyListeners();
           }),
@@ -203,6 +207,7 @@ class PlayerController extends ChangeNotifier {
 
   @override
   void dispose() {
+    generation++;
     _indices?.cancel();
     _states?.cancel();
     _engine?.dispose();

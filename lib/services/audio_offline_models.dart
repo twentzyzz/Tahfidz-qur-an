@@ -1,3 +1,10 @@
+class OfflineAudioStorageFull implements Exception {
+  const OfflineAudioStorageFull();
+
+  @override
+  String toString() => 'Not enough space for offline audio';
+}
+
 class OfflineAudioSnapshot {
   const OfflineAudioSnapshot(this.counts, this.bytes);
 
