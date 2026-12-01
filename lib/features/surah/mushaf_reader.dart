@@ -192,7 +192,12 @@ class _MushafReaderState extends State<MushafReader> {
         : mushafReadingLeaves(widget.verses, maxCharacters: budget);
     currentLeaf = leaves.indexWhere((leaf) => leaf.contains(selectedVerse));
     pages = PageController(initialPage: currentLeaf, keepPage: false);
-    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      old.dispose();
+      // LayoutBuilder recalculates leaves during layout, after the sibling
+      // page counter has built. Refresh that counter on the next frame.
+      if (mounted) setState(() {});
+    });
   }
 
   void _showReadingSettings() {

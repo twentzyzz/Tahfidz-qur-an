@@ -237,7 +237,6 @@ void main() {
     // A full-surah queue is what the "Putar seluruh surah" control creates.
     await player.play(verses, '05', 1);
     await tester.pumpAndSettle();
-    debugPrint('AUDIO-FOLLOW TEST: playing=${player.playing} loading=${player.loading} failed=${player.failed} current=${player.current?.ref} label=${tester.widget<Text>(find.byKey(const Key('mushaf-leaf-count'))).data}');
     expect(find.text('Ayat 1 / 7'), findsOneWidget);
     audio.advanceTo(1);
     await tester.pumpAndSettle();
