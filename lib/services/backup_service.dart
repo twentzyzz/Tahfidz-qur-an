@@ -152,6 +152,36 @@ class BackupService {
         )) {
       throw const FormatException('Data flashcard tidak valid.');
     }
+    // A daily plan must not introduce invalid verse references on restore.
+    final selectedSurah = data['dailyPlanSurah'];
+    if (selectedSurah != null &&
+        (selectedSurah is! int || selectedSurah < 1 || selectedSurah > 114)) {
+      throw const FormatException('Surah target otomatis tidak valid.');
+    }
+    final dailyPlan = data['dailyMemorizationPlan'];
+    if (dailyPlan != null) {
+      if (dailyPlan is! Map ||
+          dailyPlan['date'] is! String ||
+          !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(dailyPlan['date'] as String) ||
+          dailyPlan['surah'] is! int ||
+          (dailyPlan['surah'] as int) < 1 ||
+          (dailyPlan['surah'] as int) > 114 ||
+          dailyPlan['goal'] is! int ||
+          ![1, 3, 5, 10, 20].contains(dailyPlan['goal']) ||
+          dailyPlan['refs'] is! List) {
+        throw const FormatException('Rencana hafalan harian tidak valid.');
+      }
+      final refs = dailyPlan['refs'] as List;
+      final surah = dailyPlan['surah'] as int;
+      if (refs.length > (dailyPlan['goal'] as int) ||
+          refs.toSet().length != refs.length ||
+          refs.any((ref) =>
+              ref is! String ||
+              !_validRef(ref) ||
+              !ref.startsWith('$surah:'))) {
+        throw const FormatException('Ayat target hafalan tidak valid.');
+      }
+    }
     // Backup data must never introduce malformed or duplicate quiz attempts.
     final quiz = data['quizHistory'] as List? ?? [];
     if (quiz.length > 200 ||
