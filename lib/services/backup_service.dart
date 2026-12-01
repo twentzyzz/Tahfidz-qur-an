@@ -55,12 +55,18 @@ class BackupService {
     );
   }
 
-  static Future<void> restore(AppStore store, BackupPreview backup) =>
-      store.update((next) {
-        next
-          ..clear()
-          ..addAll(backup.data);
-      });
+  /// Revalidate and detach preview data before queuing the durable write.
+  /// A preview remains editable in memory, but a changed preview must never
+  /// bypass import validation or mutate the in-memory store after restoration.
+  static Future<void> restore(AppStore store, BackupPreview backup) async {
+    final snapshot = jsonDecode(jsonEncode(backup.data)) as Map<String, dynamic>;
+    _validate(snapshot);
+    await store.update((next) {
+      next
+        ..clear()
+        ..addAll(snapshot);
+    });
+  }
 
   static void _validate(Map<String, dynamic> data) {
     if (data.isEmpty) {
