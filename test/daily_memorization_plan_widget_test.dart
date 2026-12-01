@@ -17,6 +17,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('open-daily-plan')));
     await t.pumpAndSettle();
+    expect(find.byType(DailyMemorizationPlanPage), findsOneWidget);
     expect(find.text('Rencana hafalan harian'), findsOneWidget);
     expect(find.byKey(const Key('daily-plan-verse-1:1')), findsOneWidget);
     expect(find.byKey(const Key('daily-plan-verse-1:3')), findsOneWidget);
