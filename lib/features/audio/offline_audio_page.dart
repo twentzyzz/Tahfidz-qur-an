@@ -20,6 +20,9 @@ class _OfflineAudioPageState extends State<OfflineAudioPage> {
   bool initialized = false;
   late String voice;
   late Future<OfflineAudioSnapshot> summary;
+  int? failedSurah;
+  String? failedVoice;
+  bool starting = false;
 
   @override
   void didChangeDependencies() {
@@ -44,8 +47,13 @@ class _OfflineAudioPageState extends State<OfflineAudioPage> {
   }
 
   Future<void> download(int surah) async {
+    if (starting) return;
     final s = Session.of(context);
     final selectedVoice = voice;
+    setState(() {
+      starting = true;
+      failedSurah = null;
+    });
     try {
       final verses = await s.quran.surah(surah);
       await s.audioOffline.downloadSurah(verses, selectedVoice);
@@ -55,13 +63,24 @@ class _OfflineAudioPageState extends State<OfflineAudioPage> {
                       'Download cancelled. Completed verses are kept.')
           : context.t('Audio berhasil disimpan di perangkat.',
                       'Audio saved to this device.'));
+    } on OfflineAudioStorageFull {
+      failedSurah = surah;
+      failedVoice = selectedVoice;
+      if (!mounted) return;
+      message(context.t(
+        'Penyimpanan penuh. Hapus unduhan audio yang tidak diperlukan, lalu coba lagi.',
+        'Storage is full. Delete audio downloads you no longer need, then retry.',
+      ));
     } catch (_) {
+      failedSurah = surah;
+      failedVoice = selectedVoice;
       if (!mounted) return;
       message(context.t(
         'Unduhan gagal. Periksa internet, penyimpanan, atau sumber audio.',
         'Download failed. Check the connection, storage, or audio source.',
       ));
     } finally {
+      starting = false;
       if (mounted) refresh();
     }
   }
@@ -154,7 +173,7 @@ class _OfflineAudioPageState extends State<OfflineAudioPage> {
                             for (final q in qaris.entries)
                               DropdownMenuItem(value: q.key, child: Text(q.value)),
                           ],
-                          onChanged: offline.isDownloading ? null : (next) {
+                          onChanged: starting || offline.isDownloading ? null : (next) {
                             if (next == null) return;
                             setState(() {
                               voice = next;
@@ -290,7 +309,7 @@ class _OfflineAudioPageState extends State<OfflineAudioPage> {
                                         IconButton(
                                           tooltip: context.t(
                                             'Hapus unduhan surah', 'Delete chapter audio'),
-                                          onPressed: offline.isDownloading
+                                          onPressed: starting || offline.isDownloading
                                               ? null
                                               : () => remove(chapter.number),
                                           icon: const Icon(Icons.delete_outline_rounded),
@@ -298,8 +317,10 @@ class _OfflineAudioPageState extends State<OfflineAudioPage> {
                                       IconButton(
                                         tooltip: saved.countFor(chapter.number) == chapter.count
                                             ? context.t('Sudah offline', 'Available offline')
+                                            : failedVoice == voice && failedSurah == chapter.number
+                                            ? context.t('Coba unduh ulang', 'Retry download')
                                             : context.t('Unduh audio surah', 'Download chapter audio'),
-                                        onPressed: offline.isDownloading ||
+                                        onPressed: starting || offline.isDownloading ||
                                                 saved.countFor(chapter.number) == chapter.count
                                             ? null
                                             : () => download(chapter.number),
