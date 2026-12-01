@@ -237,9 +237,11 @@ void main() {
     // A full-surah queue is what the "Putar seluruh surah" control creates.
     await player.play(verses, '05', 1);
     await tester.pumpAndSettle();
+    expect(find.text('Ayat 1 / 7'), findsOneWidget);
     audio.advanceTo(1);
     await tester.pumpAndSettle();
     expect(find.text('Al-Fatihah • 2'), findsOneWidget);
+    expect(find.text('Ayat 2 / 7'), findsOneWidget);
     // Longer ayat can be on different leaves: no manual swiping required.
     audio.advanceTo(6);
     await tester.pumpAndSettle();
@@ -248,12 +250,18 @@ void main() {
       find.byKey(const Key('mushaf-leaf-count')),
     ).data;
     expect(finalLeaf, isNot(startingLeaf));
+    expect(finalLeaf, 'Ayat 7 / 7');
 
     await player.changeQari('03');
     await tester.pumpAndSettle();
     audio.advanceTo(0);
     await tester.pumpAndSettle();
     expect(find.text('Al-Fatihah • 1'), findsOneWidget);
+    expect(find.text('Ayat 1 / 7'), findsOneWidget);
+    await player.stop();
+    await tester.pumpAndSettle();
+    expect(find.text('Ayat 1 / 7'), findsNothing);
+    expect(find.textContaining('Lembar '), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
