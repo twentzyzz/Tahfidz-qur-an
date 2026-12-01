@@ -7,6 +7,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/quran_repository.dart';
+import '../../services/player_controller.dart';
 import '../../widgets/common.dart';
 import '../qari/qari_page.dart';
 
@@ -83,6 +84,73 @@ class _MushafReaderState extends State<MushafReader> {
   int? _characterBudget;
   late int currentLeaf;
   late Verse selectedVerse;
+  PlayerController? _player;
+  String? _lastAudioRef;
+  bool _audioSlides = false;
+  bool _layoutAudioSlides = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final player = Session.of(context).player;
+    if (!identical(_player, player)) {
+      _player?.removeListener(_followPlayingAyah);
+      _player = player;
+      _lastAudioRef = null;
+      player.addListener(_followPlayingAyah);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _followPlayingAyah();
+      });
+    }
+  }
+
+  /// Show one ayah per slide while the full-surah qari playlist is active.
+  /// The real audio queue index drives the page, never estimated durations.
+  void _followPlayingAyah() {
+    final player = _player;
+    if (!mounted || player == null) return;
+    final audioVerse = player.current;
+    final fullSurah = audioVerse != null &&
+        !player.failed &&
+        player.verses.length == widget.verses.length &&
+        player.verses.first.ref == widget.verses.first.ref &&
+        player.verses.last.ref == widget.verses.last.ref;
+    if (audioVerse == null || !fullSurah) {
+      _lastAudioRef = null;
+      if (_audioSlides) {
+        setState(() => _audioSlides = false);
+      }
+      return;
+    }
+    if (player.loading) {
+      _lastAudioRef = null;
+      return;
+    }
+    if (!player.playing ||
+        (_audioSlides && audioVerse.ref == _lastAudioRef)) {
+      return;
+    }
+    _lastAudioRef = audioVerse.ref;
+    if (!_audioSlides || selectedVerse.ref != audioVerse.ref) {
+      setState(() {
+        _audioSlides = true;
+        selectedVerse = audioVerse;
+      });
+      _remember(audioVerse);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_audioSlides ||
+          _player?.current?.ref != audioVerse.ref) {
+        return;
+      }
+      final leaf = leaves.indexWhere(
+        (items) => items.any((verse) => verse.ref == audioVerse.ref),
+      );
+      if (leaf >= 0 && leaf != currentLeaf && pages.hasClients) {
+        _turnLeaf(leaf);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -106,6 +174,7 @@ class _MushafReaderState extends State<MushafReader> {
 
   @override
   void dispose() {
+    _player?.removeListener(_followPlayingAyah);
     for (final tap in verseTaps) {
       tap.dispose();
     }
@@ -114,13 +183,21 @@ class _MushafReaderState extends State<MushafReader> {
   }
 
   void _reflowIfNeeded(int budget) {
-    if (_characterBudget == budget) return;
+    if (_characterBudget == budget && _layoutAudioSlides == _audioSlides) return;
     _characterBudget = budget;
+    _layoutAudioSlides = _audioSlides;
     final old = pages;
-    leaves = mushafReadingLeaves(widget.verses, maxCharacters: budget);
+    leaves = _audioSlides
+        ? [for (final verse in widget.verses) [verse]]
+        : mushafReadingLeaves(widget.verses, maxCharacters: budget);
     currentLeaf = leaves.indexWhere((leaf) => leaf.contains(selectedVerse));
     pages = PageController(initialPage: currentLeaf, keepPage: false);
-    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      old.dispose();
+      // LayoutBuilder recalculates leaves during layout, after the sibling
+      // page counter has built. Refresh that counter on the next frame.
+      if (mounted) setState(() {});
+    });
   }
 
   void _showReadingSettings() {
@@ -618,7 +695,7 @@ class _MushafReaderState extends State<MushafReader> {
               );
               _reflowIfNeeded(budget);
               return KeyedSubtree(
-                key: ValueKey('mushaf-layout-$budget'),
+                key: ValueKey('mushaf-layout-$budget-${_audioSlides ? 'audio' : 'reading'}'),
                 child: PageView.builder(
                   key: const Key('mushaf-page-view'),
                   controller: pages,
@@ -630,7 +707,10 @@ class _MushafReaderState extends State<MushafReader> {
                   onPageChanged: (page) {
                     setState(() {
                       currentLeaf = page;
-                      selectedVerse = leaves[page].first;
+                      selectedVerse = leaves[page].firstWhere(
+                        (verse) => verse.ref == _lastAudioRef,
+                        orElse: () => leaves[page].first,
+                      );
                     });
                     _remember(selectedVerse);
                   },
@@ -666,8 +746,12 @@ class _MushafReaderState extends State<MushafReader> {
               Expanded(
                 child: Text(
                   context.t(
-                    'Lembar ${currentLeaf + 1} / ${leaves.length}',
-                    'Leaf ${currentLeaf + 1} / ${leaves.length}',
+                    _audioSlides
+                        ? 'Ayat ${currentLeaf + 1} / ${leaves.length}'
+                        : 'Lembar ${currentLeaf + 1} / ${leaves.length}',
+                    _audioSlides
+                        ? 'Verse ${currentLeaf + 1} / ${leaves.length}'
+                        : 'Leaf ${currentLeaf + 1} / ${leaves.length}',
                   ),
                   key: const Key('mushaf-leaf-count'),
                   textAlign: TextAlign.center,

@@ -22,12 +22,22 @@ void main() {
     expect(find.byKey(const Key('flashcard-card')), findsOneWidget);
     expect(find.byKey(const Key('flashcard-answer')), findsNothing);
 
-    await t.ensureVisible(find.byKey(const Key('flashcard-reveal')));
+    await Scrollable.ensureVisible(
+      t.element(find.byKey(const Key('flashcard-reveal'))),
+      alignment: 0.5,
+      duration: Duration.zero,
+    );
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('flashcard-reveal')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('flashcard-answer')), findsOneWidget);
 
-    await t.ensureVisible(find.byKey(const Key('flashcard-again')));
+    await Scrollable.ensureVisible(
+      t.element(find.byKey(const Key('flashcard-again'))),
+      alignment: 0.5,
+      duration: Duration.zero,
+    );
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('flashcard-again')));
     await t.pumpAndSettle();
     expect(store.flashcardRatings.values.single.again, 1);
