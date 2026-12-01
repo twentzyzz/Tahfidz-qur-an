@@ -7,6 +7,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/quran_repository.dart';
+import '../../services/player_controller.dart';
 import '../../widgets/common.dart';
 import '../qari/qari_page.dart';
 
@@ -83,6 +84,55 @@ class _MushafReaderState extends State<MushafReader> {
   int? _characterBudget;
   late int currentLeaf;
   late Verse selectedVerse;
+  PlayerController? _player;
+  String? _lastAudioRef;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final player = Session.of(context).player;
+    if (!identical(_player, player)) {
+      _player?.removeListener(_followPlayingAyah);
+      _player = player;
+      _lastAudioRef = null;
+      player.addListener(_followPlayingAyah);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _followPlayingAyah();
+      });
+    }
+  }
+
+  /// Follow the verse that the reciter is actually playing, not an estimated
+  /// timer. A leaf may contain several verses: highlight the new ayah and only
+  /// turn the page when that ayah is on another leaf.
+  void _followPlayingAyah() {
+    final player = _player;
+    if (!mounted || player == null) return;
+    final audioVerse = player.current;
+    if (audioVerse == null || player.failed || player.loading ||
+        player.verses.length != widget.verses.length ||
+        player.verses.first.ref != widget.verses.first.ref ||
+        player.verses.last.ref != widget.verses.last.ref) {
+      _lastAudioRef = null;
+      return;
+    }
+    if (!player.playing || audioVerse.ref == _lastAudioRef) return;
+    _lastAudioRef = audioVerse.ref;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _player?.current?.ref != audioVerse.ref) return;
+      final leaf = leaves.indexWhere(
+        (items) => items.any((verse) => verse.ref == audioVerse.ref),
+      );
+      if (leaf < 0) return;
+      if (selectedVerse.ref != audioVerse.ref) {
+        setState(() => selectedVerse = audioVerse);
+        _remember(audioVerse);
+      }
+      if (leaf != currentLeaf && pages.hasClients) {
+        _turnLeaf(leaf);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -106,6 +156,7 @@ class _MushafReaderState extends State<MushafReader> {
 
   @override
   void dispose() {
+    _player?.removeListener(_followPlayingAyah);
     for (final tap in verseTaps) {
       tap.dispose();
     }
@@ -630,7 +681,10 @@ class _MushafReaderState extends State<MushafReader> {
                   onPageChanged: (page) {
                     setState(() {
                       currentLeaf = page;
-                      selectedVerse = leaves[page].first;
+                      selectedVerse = leaves[page].firstWhere(
+                        (verse) => verse.ref == _lastAudioRef,
+                        orElse: () => leaves[page].first,
+                      );
                     });
                     _remember(selectedVerse);
                   },

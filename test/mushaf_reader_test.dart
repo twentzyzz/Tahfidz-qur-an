@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:tahfidz_quran/services/player_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tahfidz_quran/app/session.dart';
 import 'package:tahfidz_quran/features/surah/mushaf_reader.dart';
@@ -6,6 +10,35 @@ import 'package:tahfidz_quran/features/surah/surah_detail_page.dart';
 import 'package:tahfidz_quran/services/quran_repository.dart';
 
 import 'widget_test.dart' show boot;
+import 'audio_test.dart' show FakePlayer;
+
+class _TrackingPlayer extends FakePlayer {
+  final indexes = StreamController<int?>.broadcast(sync: true);
+  final states = StreamController<PlayerState>.broadcast(sync: true);
+
+  @override
+  Stream<int?> get currentIndexStream => indexes.stream;
+  @override
+  Stream<PlayerState> get playerStateStream => states.stream;
+
+  @override
+  Future<void> play() async {
+    await super.play();
+    states.add(PlayerState(true, ProcessingState.ready));
+  }
+
+  void advanceTo(int index) {
+    seekIndex = index;
+    indexes.add(index);
+  }
+
+  @override
+  Future<void> dispose() async {
+    await indexes.close();
+    await states.close();
+  }
+}
+
 
 void main() {
   test('Mushaf leaf capacity adjusts to screen space and font size', () {
@@ -162,6 +195,97 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('mushaf-page-view')), findsOneWidget);
     expect(find.text('Al-Fatihah • 2'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Play complete surah follows the reciter across ayat and leaves',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await boot(tester);
+
+    final root = tester.element(find.byType(Scaffold).first);
+    final session = Session.of(root);
+    await session.store.set('arabicSize', 56);
+    final verses = (await tester.runAsync(() => session.quran.surah(1)))!;
+    final audio = _TrackingPlayer();
+    final player = PlayerController(createPlayer: () => audio);
+    addTearDown(player.dispose);
+    Navigator.of(root).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Session(
+          store: session.store,
+          quran: session.quran,
+          player: player,
+          audioOffline: session.audioOffline,
+          prayer: session.prayer,
+          child: Scaffold(
+            body: MushafReader(verses: verses, initialVerse: 1),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final startingLeaf = tester.widget<Text>(
+      find.byKey(const Key('mushaf-leaf-count')),
+    ).data;
+    expect(find.text('Al-Fatihah • 1'), findsOneWidget);
+
+    // A full-surah queue is what the "Putar seluruh surah" control creates.
+    await player.play(verses, '05', 1);
+    await tester.pumpAndSettle();
+    audio.advanceTo(1);
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Fatihah • 2'), findsOneWidget);
+    // Longer ayat can be on different leaves: no manual swiping required.
+    audio.advanceTo(6);
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Fatihah • 7'), findsOneWidget);
+    final finalLeaf = tester.widget<Text>(
+      find.byKey(const Key('mushaf-leaf-count')),
+    ).data;
+    expect(finalLeaf, isNot(startingLeaf));
+
+    await player.changeQari('03');
+    await tester.pumpAndSettle();
+    audio.advanceTo(0);
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Fatihah • 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Audio from a partial verse queue does not move the full mushaf',
+      (tester) async {
+    await boot(tester);
+    final root = tester.element(find.byType(Scaffold).first);
+    final session = Session.of(root);
+    final verses = (await tester.runAsync(() => session.quran.surah(1)))!;
+    final audio = _TrackingPlayer();
+    final player = PlayerController(createPlayer: () => audio);
+    addTearDown(player.dispose);
+    Navigator.of(root).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Session(
+          store: session.store,
+          quran: session.quran,
+          player: player,
+          audioOffline: session.audioOffline,
+          prayer: session.prayer,
+          child: Scaffold(
+            body: MushafReader(verses: verses, initialVerse: 1),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await player.play(verses.sublist(0, 2), '05', 1);
+    audio.advanceTo(1);
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Fatihah • 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
