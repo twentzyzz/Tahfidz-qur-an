@@ -34,6 +34,18 @@ class AndroidRecitationDevice implements RecitationDevice {
   @override
   Future<void> prepare() async {
     if (!supported) throw const RecitationFailure('unsupported');
+    final temporary = await getTemporaryDirectory();
+    final recordings = Directory('${temporary.path}/offline-recitation');
+    await recordings.create(recursive: true);
+    // Recover disposable audio even if model verification later fails.
+    try {
+      await for (final entity in recordings.list()) {
+        if (entity is File) await entity.delete();
+      }
+    } on FileSystemException {
+      throw const RecitationFailure('deleteFailed');
+    }
+    _path = '${recordings.path}/session.wav';
     final support = await getApplicationSupportDirectory();
     final models = Directory('${support.path}/$offlineModelId');
     await models.create(recursive: true);
@@ -63,14 +75,6 @@ class AndroidRecitationDevice implements RecitationDevice {
       }
     }
     _models = models.path;
-    final temporary = await getTemporaryDirectory();
-    final recordings = Directory('${temporary.path}/offline-recitation');
-    await recordings.create(recursive: true);
-    // Crash recovery: this private directory contains only disposable recordings.
-    await for (final entity in recordings.list()) {
-      if (entity is File) await entity.delete();
-    }
-    _path = '${recordings.path}/session.wav';
   }
 
   @override
@@ -117,9 +121,11 @@ class AndroidRecitationDevice implements RecitationDevice {
 
   @override
   Future<void> dispose() async {
-    await _recorder.dispose();
-    await _player.dispose();
-    final path = _path;
-    if (path != null) await removeRecording(path);
+    try {
+      await Future.wait([_recorder.dispose(), _player.dispose()]);
+    } finally {
+      final path = _path;
+      if (path != null) await removeRecording(path);
+    }
   }
 }

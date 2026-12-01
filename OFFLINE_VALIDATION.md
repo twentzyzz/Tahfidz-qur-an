@@ -1,5 +1,32 @@
 # Bukti validasi AI offline
 
+## M4 — cakupan pengujian
+
+M4 berbasis `main` `f6c37c3`. Validasi historis di bawah berasal dari versi sebelumnya. M4 menambah pengujian unit dan widget untuk WAV tidak valid, hening, saturasi, keluaran kosong/non-Arab, kegagalan penghapusan, kegagalan menghentikan pemutar, dan penghapusan rekaman saat aplikasi masuk latar.
+
+Whisper Tiny dan parameter pengenalannya tetap sama. Filter WAV dan aksara menangani input atau keluaran yang jelas tidak dapat digunakan. Akurasi lintas penutur dan perangkat, tajwid, serta makhraj masih memerlukan pengujian dengan anotasi guru.
+
+Untuk meninjau draf di Windows, buat checkout terpisah agar perubahan Android Studio yang masih lokal tetap tersedia:
+
+```powershell
+git clone --branch feature/m4-offline-recitation-reliability https://github.com/twentzyzz/Tahfidz-qur-an.git Tahfidz-qur-an-m4
+cd Tahfidz-qur-an-m4
+flutter --version
+flutter doctor -v
+python tool/prepare_offline_model.py
+flutter pub get --enforce-lockfile
+flutter analyze
+flutter test
+flutter build apk --debug
+flutter build apk --release
+flutter devices
+flutter run -d <device-id>
+```
+
+Gunakan Flutter 3.47.9 agar cocok dengan lockfile dan konfigurasi AGP di CI. Flutter 3.50.0 meminta resolusi dependensi berbeda dan AGP minimal 9.1.1. Setelah membuka checkout di Android Studio, ikuti langkah uji mode pesawat dalam [panduan offline](docs/OFFLINE_RECITATION.md), termasuk masuk latar setelah menekan Hentikan rekaman dan memeriksa bahwa layar kembali ke Mulai rekam tanpa berkas WAV sisa. Untuk integrasi atau pemasangan APK, gunakan AVD khusus uji agar data instalasi yang sudah ada tidak tersentuh.
+
+## Validasi historis sebelum M4
+
 Fitur utama sudah digabung melalui PR #5 pada main `5d96a3e`. Perbaikan dan validasi lanjutan berada di branch `fix/offline-recitation-android-validation`, berbasis main tersebut. Tanggal laporan: 14 November 2026 (Asia/Bangkok).
 
 ## Sudah terbukti

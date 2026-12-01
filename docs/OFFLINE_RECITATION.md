@@ -47,7 +47,7 @@ Toolchain proyek: Flutter **3.47.9**, Dart **3.13.7**, JDK **17**, Gradle **9.3.
 - `recognizeWhisper` menjalankan sherpa-onnx di isolate, dua thread CPU, `language=ar`, `task=transcribe`, debug logging nonaktif. Tidak ada HTTP pada jalur inferensi.
 - Rekaman dapat diputar sebelum pemrosesan. Setelah proses, pembatalan, atau keluar, rekaman dihapus; rekaman sisa crash dibersihkan pada persiapan berikutnya. Rekaman tidak disimpan permanen.
 - Pembatalan native bersifat kooperatif: UI menandai pembatalan dan membuang hasil, lalu menunggu decode selesai agar stream/model dapat dibebaskan dengan aman. Tidak membunuh isolate saat C/C++ sedang memakai resource. Tidak menjalankan decode kedua selama pembersihan.
-- Saat aplikasi masuk background selama merekam, rekaman dibatalkan.
+- Saat aplikasi masuk background, rekaman aktif dan rekaman yang belum diproses dibuang. Jika decoder sudah berjalan, hasilnya dibuang dan berkas dihapus setelah decoder selesai. Jika penghapusan gagal, layar meminta percobaan ulang sebelum menampilkan hasil. Persiapan sesi berikutnya membersihkan rekaman sisa sebelum memeriksa model.
 - Ringkasan hanya disimpan setelah persetujuan tombol Simpan ringkasan. Isinya ID, waktu, referensi ayat, status, alasan, dan model; **tanpa audio atau transkrip**. Ringkasan dapat dilihat/dihapus melalui Progres → Kalender & hasil latihan. Status hafalan lama tidak diubah otomatis.
 - Field `offlineRecitationSessions` ditambahkan pada `user.v2`; data sebelumnya dipertahankan.
 - Audio qari dan jadwal salat tetap memiliki fungsi jaringan yang sudah ada. Fitur tersebut tidak dipakai untuk inferensi AI. Jalur AI tidak memerlukan API key, backend, login, atau layanan berbayar.
@@ -58,7 +58,7 @@ Normalisasi membuang tatweel, harakat, tanda waqaf, dan alif kecil; alif wasla d
 
 Alignment memakai edit distance kata dengan operasi terlewat, tambahan, dan berbeda, serta referensi ayat/posisi kata. Jalur status Sesuai terdeteksi/Perlu diulang hanya digunakan untuk recognizer dengan quality profile yang telah divalidasi. Whisper Tiny produksi tidak memiliki profile tersebut: `qualityValidated=false`; penanda kata tidak ditampilkan sebagai tuduhan kesalahan. Unit test memakai hasil terkontrol untuk menguji alignment dan gate, bukan hasil AI yang ditampilkan ke pengguna.
 
-Perekam menghasilkan mono 16 kHz. Precheck memeriksa sample rate, batas ukuran 1 MiB, durasi terlalu pendek/panjang, RMS sangat rendah, dan saturasi berlebihan. Ambang ini adalah filter input teknis; bukan confidence ASR. Noise, salah surah, suara berbeda, atau halusinasi model tetap harus ditangani sebagai hasil tidak pasti.
+Perekam menghasilkan WAV PCM16 mono 16 kHz. Sebelum membuka runtime native, aplikasi memeriksa struktur RIFF, format, ukuran (maksimum 1 MiB), durasi, RMS sangat rendah, dan saturasi. Keluaran kosong dan keluaran yang mengandung huruf non-Arab disembunyikan, dengan petunjuk untuk mencoba ulang. Filter aksara tidak dapat mengenali halusinasi beraksara Arab, salah ayat, atau bacaan berisik. Transkrip yang ditampilkan tetap berstatus **Belum dapat dinilai**.
 
 ## Evaluasi lokal yang dapat diulang
 
@@ -74,7 +74,7 @@ Untuk kumpulan bacaan Quran yang memiliki izin, buat JSONL lokal:
 dart run tool/evaluate_offline_recognizer.dart assets/models/whisper_tiny samples/dataset.jsonl
 ```
 
-Runner memakai model sungguhan, mencatat WER, CER, durasi, kegagalan input, dan abstention. WER/CER dihitung setelah normalisasi yang dijelaskan di atas; WER dapat melebihi 1 jika banyak penambahan. Tidak menulis audio atau transkrip mentah. False-positive rate tetap `null` selama tidak ada verdict tervalidasi—bukan 0%. Belum tersedia dataset Quran berizin dan anotasi pengajar pada tugas ini; belum ada klaim akurasi Quran. Siapkan bacaan benar, penghilangan/pengulangan kata, salah ayat, noise, serta beberapa penutur sebelum membuka quality gate.
+Runner memakai model sungguhan dan menulis WER/CER, latensi tiap sampel serta P50/P95, jumlah kegagalan per alasan, dan jumlah hasil yang tidak dapat dinilai. Kegagalan inferensi yang dilempar runtime dicatat per sampel. WER/CER dihitung setelah normalisasi dan memasukkan keluaran yang ditolak sebagai kata/huruf yang tidak terdeteksi. Latensi mencakup pembacaan WAV dan pemuatan model di tiap sampel. Audio dan transkrip mentah tidak ditulis oleh evaluator. False-positive rate tetap `null` selama model belum menghasilkan keputusan tervalidasi. Untuk evaluasi produk, siapkan beberapa penutur, bacaan benar, penghilangan/pengulangan kata, salah ayat, noise, dan anotasi pengajar.
 
 ## Android Studio Windows setelah PR digabung
 

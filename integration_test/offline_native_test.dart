@@ -63,7 +63,10 @@ void main() {
         expect(result.qualityValidated, isFalse);
         // Tone passes the amplitude gate; the real decoder must run. Its output
         // may be empty/hallucinated and cannot be treated as speech correctness.
-        expect(result.reason, anyOf(isNull, 'emptyTranscript'));
+        expect(
+          result.reason,
+          anyOf(isNull, 'emptyTranscript', 'unexpectedScript'),
+        );
       } finally {
         await device.removeRecording(file.path);
         await device.dispose();
