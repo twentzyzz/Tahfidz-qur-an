@@ -148,4 +148,31 @@ void main() {
     final badMinute = BackupService.export(store);
     expect(() => BackupService.inspect(badMinute), throwsFormatException);
   });
+  test('M5: restore rejects a preview changed after inspection', () async {
+    await store.mark('1:1', 'done');
+    final preview = BackupService.inspect(BackupService.export(store));
+    await store.mark('1:1', 'none');
+
+    // Valid checksum at inspection time is not permission to restore later
+    // invalid data; failed restoration must preserve the current progress.
+    preview.data['progress'] = {'999:1': 'done'};
+    await expectLater(
+      BackupService.restore(store, preview),
+      throwsFormatException,
+    );
+    expect(store.map('progress'), isEmpty);
+    expect(AppStore(store.prefs).map('progress'), isEmpty);
+  });
+
+  test('M5: imported preview cannot mutate stored progress afterwards', () async {
+    await store.mark('1:1', 'done');
+    final preview = BackupService.inspect(BackupService.export(store));
+    await store.mark('1:1', 'none');
+    await BackupService.restore(store, preview);
+
+    (preview.data['progress'] as Map<String, dynamic>)['1:1'] = 'learning';
+    expect(store.map('progress')['1:1'], 'done');
+    expect(AppStore(store.prefs).map('progress')['1:1'], 'done');
+  });
+
 }
