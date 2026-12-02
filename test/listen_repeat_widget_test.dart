@@ -46,7 +46,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('listen-repeat-replay')), findsOneWidget);
 
-    await t.ensureVisible(find.byKey(const Key('listen-repeat-next')));
+    await t.scrollUntilVisible(
+      find.byKey(const Key('listen-repeat-next')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('listen-repeat-next')));
     await t.pumpAndSettle();
     expect(find.textContaining('2 / 2'), findsOneWidget);
