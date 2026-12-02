@@ -2,6 +2,8 @@ import '../../widgets/weekly_progress.dart';
 import '../../services/practice_store.dart';
 import 'practice_calendar.dart';
 import 'detailed_stats_page.dart';
+import 'achievement_badges_page.dart';
+import '../../services/memorization_achievements.dart';
 import '../surah/surah_detail_page.dart';
 
 import 'package:flutter/material.dart';
@@ -90,6 +92,24 @@ class ProgressPage extends StatelessWidget {
           ),
           icon: const Icon(Icons.bar_chart_rounded),
           label: Text(c.t('Statistik Hafalan Detail', 'Detailed memorization statistics')),
+        ),
+      ),
+      const SizedBox(height: 10),
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          key: const Key('open-achievements'),
+          onPressed: () => Navigator.push(
+            c,
+            MaterialPageRoute<void>(
+              builder: (_) => const AchievementBadgesPage(),
+            ),
+          ),
+          icon: const Icon(Icons.emoji_events_outlined),
+          label: Text(
+            '${c.t('Achievement & Badge Hafalan', 'Memorization achievement badges')} '
+            '(${MemorizationAchievements(s.store, s.quran.chapters).unlockedCount}/8)',
+          ),
         ),
       ),
       const SizedBox(height: 20),
