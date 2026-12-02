@@ -65,6 +65,12 @@ web/                       target browser
 .github/workflows/blank.yml pipeline APK yang dipertahankan
 ```
 
+## Mode Dengar & Tirukan (latihan manual)
+
+Masuk **Hafalan → pilih surah → Dengar & Tirukan**, dengan rentang ayat mengikuti pilihan di pembaca hafalan. Pilih qari, lalu tekan **Dengarkan qari** untuk satu ayat. Setelah audio berakhir, halaman otomatis menampilkan **Giliran kamu membaca**; tombol **Giliran saya** tersedia jika pengguna ingin langsung mengambil giliran atau audio gagal dimuat. Tekan **Mulai rekam**, baca ayat, lalu **Hentikan rekaman**. Pengguna bisa memutar rekaman sendiri atau merekam ulang, kemudian menekan **Ayat berikutnya** untuk mendengar qari pada ayat selanjutnya secara otomatis.
+
+Rekaman WAV dibuat dalam direktori sementara perangkat dan dihapus saat pindah ayat, rekam ulang, aplikasi masuk latar belakang, atau keluar. Izin mikrofon baru diminta saat mulai rekaman. Contoh qari memakai audio streaming atau cache offline yang sudah tersedia; **tidak perlu model AI tambahan dan tidak ada API berbayar**. Fitur ini **bukan** penilaian tajwid maupun skor otomatis, tidak menyimpan rekaman/teks ke backup, dan tidak mengubah progres hafalan. Batas perekaman satu giliran adalah **30 detik**. Web tidak mendukung perekaman pada mode ini.
+
 ## Latihan AI offline (eksperimental)
 
 Halaman Hafalan menyediakan **Latihan dengan AI Offline** untuk rentang ayat yang dipilih. Rekaman diproses oleh Whisper Tiny multilingual int8 melalui sherpa-onnx di perangkat Android, tanpa API AI atau backend. Rekaman dihapus setelah proses; ringkasan lokal hanya disimpan atas persetujuan pengguna.

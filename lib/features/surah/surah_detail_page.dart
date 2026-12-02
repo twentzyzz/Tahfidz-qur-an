@@ -13,6 +13,7 @@ import '../../widgets/mini_player.dart';
 import '../qari/qari_page.dart';
 import '../tahfidz/practice_page.dart';
 import '../offline_recitation/offline_recitation_page.dart';
+import '../tahfidz/listen_repeat_page.dart';
 import 'mushaf_reader.dart';
 
 class SurahDetailPage extends StatefulWidget {
@@ -285,6 +286,20 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
                               ),
                               icon: const Icon(Icons.quiz_outlined),
                               label: Text(c.t('Ujian rentang', 'Test this range')),
+                            ),
+                          if (widget.memorize)
+                            OutlinedButton.icon(
+                              key: const Key('open-listen-repeat'),
+                              onPressed: () => Navigator.push(
+                                c,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ListenRepeatPage(
+                                    verses: verses.sublist(start - 1, end),
+                                  ),
+                                ),
+                              ),
+                              icon: const Icon(Icons.record_voice_over_outlined),
+                              label: Text(c.t('Dengar & Tirukan', 'Listen & Repeat')),
                             ),
                           if (widget.memorize)
                             OutlinedButton.icon(
