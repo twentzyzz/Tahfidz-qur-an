@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tahfidz_quran/services/app_store.dart';
 import 'package:tahfidz_quran/services/memorization_achievements.dart';
 import 'package:tahfidz_quran/services/quran_repository.dart';
+import 'package:tahfidz_quran/services/practice_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
