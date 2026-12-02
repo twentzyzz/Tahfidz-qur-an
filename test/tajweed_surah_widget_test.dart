@@ -16,7 +16,8 @@ void main() {
     final action = find.byKey(const Key('open-tajweed'));
     expect(action, findsOneWidget);
     await t.tap(action);
-    await t.pump(); // Route builds immediately; no long asset decode in fake time.
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(); // Advance the route without waiting on large assets.
     expect(find.byType(TajweedSurahPage), findsOneWidget);
     expect(find.text('Tajwid Berwarna'), findsOneWidget);
     expect(t.takeException(), isNull);
