@@ -417,7 +417,7 @@ class _DayBar extends StatelessWidget {
               Text('$count', style: Theme.of(context).textTheme.labelSmall),
               const SizedBox(height: 6),
               Container(
-                height: count == 0 ? 3 : 55 * count / peak,
+                height: count == 0 ? 3.0 : 55.0 * count / peak,
                 width: 16,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(5),
