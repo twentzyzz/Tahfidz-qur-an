@@ -18,6 +18,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('open-tajweed')), findsOneWidget);
 
+    // Large asset decoding uses an isolate outside widget-test fake time.
+    await t.runAsync(() => TajweedRepository.shared());
     await t.tap(find.byKey(const Key('open-tajweed')));
     await t.pumpAndSettle();
     expect(find.byType(TajweedSurahPage), findsOneWidget);
