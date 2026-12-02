@@ -43,7 +43,18 @@ source also documents outstanding scholarly audit questions.
 - Check every span lies within the source text and does not overlap.
 - Reassemble every colored span and confirm exact text preservation.
 - Check turning colors off leaves one unaltered Arabic text span.
-- Widget check navigation, legend and color toggle.
+- Widget smoke test checks navigation from the existing surah reader.
+- Manual Android verification remains required for colored Arabic layout, the
+  toggle, tapping colored spans/legend, dark mode and narrow screens.
 
 If the data does not validate, display a failure message rather than
 assigning a guessed color. A source upgrade must be pinned and re-tested.
+
+## Android Studio smoke checklist
+
+On branch feature/tajwid-berwarna-terverifikasi, launch the app and open
+Al-Qur'an → Al-Fatihah → palette (Tajwid Berwarna). Check that the Arabic text
+is visible, category colors and the explanation sheet work, and turning colors
+off does not change any Arabic letters. Repeat on Al-Baqarah and An-Nas,
+dark mode and a narrow emulator screen. Navigate back to ensure the normal
+Mushaf, qari audio, memorization marks and existing auto-slide are unaffected.
