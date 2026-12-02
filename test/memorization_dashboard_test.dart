@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tahfidz_quran/services/app_store.dart';
 import 'package:tahfidz_quran/services/memorization_dashboard.dart';
+import 'package:tahfidz_quran/services/practice_store.dart';
 import 'package:tahfidz_quran/services/quran_repository.dart';
 
 void main() {
