@@ -46,10 +46,13 @@ void main() {
     await t.tap(find.byKey(const ValueKey('navigation-4')));
     await t.pumpAndSettle();
     final entry = find.byKey(const Key('open-achievements'));
-    await Scrollable.ensureVisible(
-      t.element(entry),
-      alignment: 0.35,
-      duration: Duration.zero,
+    // The dashboard shortcut above pushes this entry below the lazy ListView
+    // viewport at 320 px. Build it by scrolling before reading its element.
+    await t.scrollUntilVisible(
+      entry,
+      180,
+      scrollable: find.byType(Scrollable).last,
+      maxScrolls: 25,
     );
     await t.pumpAndSettle();
     await t.tap(entry);
