@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tahfidz_quran/app/session.dart';
 import 'package:tahfidz_quran/features/tahfidz/listen_repeat_page.dart';
-import 'package:tahfidz_quran/services/listen_repeat/controller.dart';
 import 'package:tahfidz_quran/services/player_controller.dart';
 
 import 'audio_test.dart' show FakePlayer;
