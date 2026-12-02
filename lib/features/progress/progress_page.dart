@@ -2,7 +2,6 @@ import '../../widgets/weekly_progress.dart';
 import '../../services/practice_store.dart';
 import 'practice_calendar.dart';
 import 'detailed_stats_page.dart';
-import 'memorization_dashboard_page.dart';
 import 'achievement_badges_page.dart';
 import '../../services/memorization_achievements.dart';
 import '../surah/surah_detail_page.dart';
@@ -84,21 +83,6 @@ class ProgressPage extends StatelessWidget {
       SizedBox(
         width: double.infinity,
         child: FilledButton.icon(
-          key: const Key('open-memorization-dashboard'),
-          onPressed: () => Navigator.push(
-            c,
-            MaterialPageRoute<void>(
-              builder: (_) => const MemorizationDashboardPage(),
-            ),
-          ),
-          icon: const Icon(Icons.space_dashboard_rounded),
-          label: Text(c.t('Dashboard Hafalan', 'Memorization dashboard')),
-        ),
-      ),
-      const SizedBox(height: 10),
-      SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
           key: const Key('open-detailed-stats'),
           onPressed: () => Navigator.push(
             c,
