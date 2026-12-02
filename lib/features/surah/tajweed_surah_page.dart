@@ -167,7 +167,7 @@ class _TajweedSurahPageState extends State<TajweedSurahPage> {
           children: [
             for (final kind in TajweedKind.values)
               ActionChip(
-                key: ValueKey('tajweed-legend-' + kind.name),
+                key: ValueKey('tajweed-legend-${kind.name}'),
                 avatar: CircleAvatar(
                   radius: 7,
                   backgroundColor: _ruleColor(c, kind),
@@ -210,7 +210,7 @@ class _TajweedSurahPageState extends State<TajweedSurahPage> {
         ),
     ];
     return Card(
-      key: ValueKey('tajweed-ayah-' + verse.ref),
+      key: ValueKey('tajweed-ayah-${verse.ref}'),
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -218,13 +218,13 @@ class _TajweedSurahPageState extends State<TajweedSurahPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              c.t('Ayat ', 'Verse ') + verse.number.toString(),
+              '${c.t('Ayat', 'Verse')} ${verse.number}',
               style: Theme.of(c).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
             SelectableText.rich(
               TextSpan(children: spans),
-              key: ValueKey('tajweed-text-' + verse.ref),
+              key: ValueKey('tajweed-text-${verse.ref}'),
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
               style: AppTypography.arabic.copyWith(
