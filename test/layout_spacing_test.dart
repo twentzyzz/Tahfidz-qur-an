@@ -31,6 +31,15 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('navigation-4')));
     await tester.pumpAndSettle();
+    // Additional dashboard shortcuts move the daily-goal dropdown below the
+    // lazily built viewport on compact screens; scroll it into the tree first.
+    await tester.scrollUntilVisible(
+      find.byType(DropdownButtonFormField<int>),
+      200,
+      scrollable: find.byType(Scrollable).last,
+      maxScrolls: 25,
+    );
+    await tester.pumpAndSettle();
     expect(find.byType(DropdownButtonFormField<int>), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Kalender & hasil latihan'),
