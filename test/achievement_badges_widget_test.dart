@@ -46,9 +46,15 @@ void main() {
     await t.tap(find.byKey(const ValueKey('navigation-4')));
     await t.pumpAndSettle();
     final entry = find.byKey(const Key('open-achievements'));
-    await t.ensureVisible(entry);
+    await Scrollable.ensureVisible(
+      t.element(entry),
+      alignment: 0.35,
+      duration: Duration.zero,
+    );
+    await t.pumpAndSettle();
     await t.tap(entry);
     await t.pumpAndSettle();
+    expect(find.byType(AchievementBadgesPage), findsOneWidget);
 
     await t.scrollUntilVisible(
       find.byKey(const ValueKey('badge-seven-day-streak')),
