@@ -66,6 +66,14 @@ web/                       target browser
 .github/workflows/blank.yml pipeline APK yang dipertahankan
 ```
 
+## Tajwid Berwarna — edisi Utsmani Hafs terpisah
+
+Pada halaman **Al-Qur'an → pilih surah**, tekan ikon **palet / Tajwid Berwarna** di bilah atas. Halaman baru menyediakan teks Arab **Utsmani Hafs dengan warna anotasi sumber**, terjemahan Indonesia dari aplikasi yang sudah ada, tombol aktif/nonaktif warna, legenda, dan penjelasan kelompok hukum yang bisa diketuk. Pada halaman Hafalan untuk satu surah tombol yang sama juga tersedia. Pembaca mushaf lama, tata letak per slide, terjemahan, audio qari, dan progres **tidak diubah**. Mode Tajwid ini bersifat offline setelah aplikasi terpasang, tanpa API key atau paket Flutter tambahan.
+
+**Sumber dan atribusi:** [quran-ws/quran-tajweed](https://github.com/quran-ws/quran-tajweed), repository commit `b8e45f4e0a10fc72ffb31568db0e0309d5195c05` (23 November 2026), edisi `editions/uthmani-hafs.json` dan anotasi `packages/annotations/uthmani-hafs.json` korpus `0.4.2`, **CC BY 4.0** ([lisensi](https://creativecommons.org/licenses/by/4.0/)). Hak cipta dan atribusi tetap pada kontributor sumber; materi teks/anotasi dihimpun dengan mencantumkan sumber. Detail teknis: [docs/TAJWID_DATA.md](docs/TAJWID_DATA.md).
+
+**Batasan penting:** penanda warna adalah pengelompokan visual tujuh kategori (iqlab, ikhfa, idgham, ghunnah, qalqalah, mad, izhar) dari posisi aturan yang ada pada korpus; **bukan** anotasi lengkap semua hukum atau koreksi bacaan. Beberapa aturan dan kondisi waqaf belum tercakup atau masih memiliki catatan audit pada sumber. Guru/pengajar tetap diperlukan. Posisi warna **tidak pernah** dipindahkan ke string Arab dari EQuran.id karena urutan karakter/harakat dapat berbeda; tampilan Tajwid memakai edisi sumbernya sendiri yang tersertifikasi checksum SHA-256. Jika sumber gagal diverifikasi, tampilkan pesan gagal alih-alih warna tebakan.
+
 ## Mode Dengar & Tirukan (latihan manual)
 
 Masuk **Hafalan → pilih surah → Dengar & Tirukan**, dengan rentang ayat mengikuti pilihan di pembaca hafalan. Pilih qari, lalu tekan **Dengarkan qari** untuk satu ayat. Setelah audio berakhir, halaman otomatis menampilkan **Giliran kamu membaca**; tombol **Giliran saya** tersedia jika pengguna ingin langsung mengambil giliran atau audio gagal dimuat. Tekan **Mulai rekam**, baca ayat, lalu **Hentikan rekaman**. Pengguna bisa memutar rekaman sendiri atau merekam ulang, kemudian menekan **Ayat berikutnya** untuk mendengar qari pada ayat selanjutnya secara otomatis.

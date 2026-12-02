@@ -15,6 +15,7 @@ import '../tahfidz/practice_page.dart';
 import '../offline_recitation/offline_recitation_page.dart';
 import '../tahfidz/listen_repeat_page.dart';
 import 'mushaf_reader.dart';
+import 'tajweed_surah_page.dart';
 
 class SurahDetailPage extends StatefulWidget {
   const SurahDetailPage({
@@ -209,6 +210,20 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
               ? 'Juz ${widget.juz}'
               : s.quran.chapters[widget.number! - 1].name,
         ),
+        actions: [
+          if (widget.number != null)
+            IconButton(
+              key: const Key('open-tajweed'),
+              tooltip: c.t('Tajwid Berwarna', 'Colored Tajweed'),
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: () => Navigator.push(
+                c,
+                MaterialPageRoute<void>(
+                  builder: (_) => TajweedSurahPage(surah: widget.number!),
+                ),
+              ),
+            ),
+        ],
       ),
       bottomNavigationBar: const SafeArea(top: false, child: MiniPlayer()),
       body: FutureBuilder<List<Verse>>(
