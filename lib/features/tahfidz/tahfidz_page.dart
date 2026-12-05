@@ -6,6 +6,7 @@ import 'review_page.dart';
 import 'verse_quiz_page.dart';
 import 'flashcard_page.dart';
 import 'daily_memorization_plan_page.dart';
+import 'memorization_coach_page.dart';
 import '../surah/surah_list_page.dart';
 
 class TahfidzPage extends StatelessWidget {
@@ -98,6 +99,23 @@ class TahfidzPage extends StatelessWidget {
             ),
             icon: const Icon(Icons.style_outlined),
             label: Text(c.t('Flashcard Hafalan', 'Memorization flashcards')),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const Key('open-ai-coach'),
+            onPressed: () => Navigator.push(
+              c,
+              MaterialPageRoute<void>(
+                builder: (_) => const MemorizationCoachPage(),
+              ),
+            ),
+            icon: const Icon(Icons.psychology_alt_outlined),
+            label: Text(c.t('AI Pembimbing Hafalan', 'Memorization Coach')),
           ),
         ),
       ),
