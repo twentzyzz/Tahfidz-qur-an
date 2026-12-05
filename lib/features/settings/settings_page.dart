@@ -701,7 +701,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Tahfidz Quran',
+                              'Mushaf',
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
@@ -761,7 +761,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     child: TextButton.icon(
                       onPressed: () => showLicensePage(
                         context: c,
-                        applicationName: 'Tahfidz Quran',
+                        applicationName: 'Mushaf',
                         applicationVersion: '1.1.0 (2)',
                       ),
                       icon: const Icon(Icons.gavel_rounded, size: 20),
