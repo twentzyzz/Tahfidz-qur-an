@@ -4,7 +4,6 @@ import '../../app/session.dart';
 import '../../core/theme/app_typography.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/memorization_coach.dart';
-import '../../services/offline_recitation/device.dart';
 import '../../services/offline_recitation/domain.dart';
 import '../../services/practice_store.dart';
 import '../../services/quran_repository.dart';
