@@ -1,4 +1,4 @@
-# Tahfidz Quran
+# Mushaf
 
 Aplikasi Flutter/Dart untuk membaca Al-Qur'an, mengulang audio hafalan, mencatat progres, dan mengikuti jadwal salat Indonesia. Android dan Web tersedia. Versi **1.1.0+2**, application ID tetap `id.tahfidz.tahfidz_quran`.
 
@@ -18,7 +18,7 @@ Aplikasi Flutter/Dart untuk membaca Al-Qur'an, mengulang audio hafalan, mencatat
 - Jadwal MyQuran API sesuai kota, tanggal, serta WIB/WITA/WIT, salat berikutnya, hitung mundur, checklist harian dan riwayat. Checklist hanya berubah melalui tindakan pengguna, menggunakan kunci tanggal setempat; hari baru tidak mewarisi centang kemarin.
 - Pilihan kota manual tetap tersedia tanpa izin lokasi. GPS meminta izin saat tombol ditekan, menggunakan reverse geocoding sistem operasi, kemudian menampilkan pencarian kota untuk dikonfirmasi pengguna. Koordinat GPS tidak disimpan.
 - Notifikasi salat dan pengingat 5/10/15 menit sebelumnya. Izin Android diminta saat diaktifkan. Jadwal valid dicache, dan mode cache ditandai jika server tidak dapat dihubungi.
-- Ikon mushaf emerald/emas, adaptive launcher icon Android, dan splash screen khusus. Nama launcher **Tahfidz Quran**.
+- Identitas **Mushaf** (konsep B): inisial M krem di atas kitab emas berlatar emerald, ikon launcher Android termasuk adaptive icon, ikon header di dalam aplikasi, dan splash screen konsisten. Nama launcher **Mushaf**; application ID tetap sama untuk mempertahankan data pengguna lama.
 
 ## Unduhan audio offline (Android / perangkat dengan filesystem)
 
