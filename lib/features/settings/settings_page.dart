@@ -4,6 +4,7 @@ import '../../services/player_controller.dart';
 import '../../core/constants/app_colors.dart';
 
 import 'package:flutter/material.dart';
+import '../../widgets/mushaf_logo.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -680,21 +681,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        height: 55,
-                        width: 55,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.darkEmerald, AppColors.emerald],
-                          ),
-                          borderRadius: BorderRadius.circular(17),
-                        ),
-                        child: const Icon(
-                          Icons.menu_book_rounded,
-                          size: 28,
-                          color: AppColors.goldLight,
-                        ),
-                      ),
+                      const MushafLogo(size: 55),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
