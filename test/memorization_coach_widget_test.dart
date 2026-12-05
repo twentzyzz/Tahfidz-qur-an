@@ -18,11 +18,23 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(MemorizationCoachPage), findsOneWidget);
     expect(find.byKey(const Key('coach-suggestion-1:1')), findsOneWidget);
+    // Scroll the coach's own ListView, not the retained Hafalan tab behind it.
+    final coachScroll = find.descendant(
+      of: find.byType(MemorizationCoachPage),
+      matching: find.byType(Scrollable),
+    ).first;
+    await t.scrollUntilVisible(
+      find.text('Panduan untuk ayat ini'),
+      180,
+      scrollable: coachScroll,
+      maxScrolls: 25,
+    );
+    await t.pumpAndSettle();
     expect(find.text('Panduan untuk ayat ini'), findsOneWidget);
     await t.scrollUntilVisible(
       find.byKey(const Key('coach-manual-practice')),
       190,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: coachScroll,
       maxScrolls: 35,
     );
     await t.pumpAndSettle();
@@ -52,10 +64,14 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byType(MemorizationCoachPage), findsOneWidget);
+    final coachScroll = find.descendant(
+      of: find.byType(MemorizationCoachPage),
+      matching: find.byType(Scrollable),
+    ).first;
     await t.scrollUntilVisible(
       find.byKey(const Key('coach-offline-recitation')),
       160,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: coachScroll,
       maxScrolls: 45,
     );
     await t.pumpAndSettle();
