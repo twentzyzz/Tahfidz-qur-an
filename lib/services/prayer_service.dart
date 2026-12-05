@@ -223,7 +223,7 @@ class PrayerService {
               notificationDetails: const NotificationDetails(
                 android: AndroidNotificationDetails(
                   'prayer',
-                  'Tahfidz Quran',
+                  'Mushaf',
                   importance: Importance.high,
                   priority: Priority.high,
                 ),
