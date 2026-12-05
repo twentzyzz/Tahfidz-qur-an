@@ -85,7 +85,7 @@ class PlayerController extends ChangeNotifier {
               uris[verseIndex],
               tag: MediaItem(
                 id: '$voice:${input[verseIndex].ref}:$round',
-                album: 'Tahfidz Quran • Surah ${input[verseIndex].surah}',
+                album: 'Mushaf • Surah ${input[verseIndex].surah}',
                 title: 'Ayat ${input[verseIndex].number}',
                 artist: qaris[voice] ?? 'Qari',
               ),

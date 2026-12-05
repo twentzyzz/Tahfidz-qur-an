@@ -16,6 +16,7 @@ import '../prayer/prayer_page.dart';
 import '../settings/settings_page.dart';
 import '../notifications/notifications_page.dart';
 import '../qari/qari_page.dart';
+import '../../widgets/mushaf_logo.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -74,21 +75,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             if (index == 0 &&
                 MediaQuery.sizeOf(c).width >= 380 &&
                 MediaQuery.textScalerOf(c).scale(16) <= 20) ...[
-              SizedBox.square(
-                dimension: 38,
-                child: Image.asset(
-                  'assets/branding/logo.png',
-                  cacheWidth: (38 * MediaQuery.devicePixelRatioOf(c)).ceil(),
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.menu_book_rounded),
-                ),
-              ),
+              const MushafLogo(size: 38),
               const SizedBox(width: 10),
             ],
             Flexible(
               child: Text(
-                index == 0 ? 'Tahfidz Quran' : labels[index],
+                index == 0 ? 'Mushaf' : labels[index],
                 maxLines: 2,
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),

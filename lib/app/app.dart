@@ -112,7 +112,7 @@ class _TahfidzAppState extends State<TahfidzApp> {
         audioOffline: offlineAudio!,
         prayer: prayer!,
         child: MaterialApp(
-          title: 'Tahfidz Quran',
+          title: 'Mushaf',
           debugShowCheckedModeBanner: false,
           locale: Locale(store!.get('language', 'id')),
           supportedLocales: const [Locale('id'), Locale('en')],

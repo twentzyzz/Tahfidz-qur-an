@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Concept B: cream M, open gold pages, and a guiding star. -->
+    <path android:fillColor="#F8F0DE"
+        android:pathData="M28,40 C37,35 43,38 54,53 C65,38 71,35 80,40 L76,44 L76,65 L70,65 L70,48 C65,52 60,59 54,67 C48,59 43,52 38,48 L38,65 L32,65 L32,44 Z"/>
+    <path android:fillColor="#F2C65D"
+        android:pathData="M54,19 L56.5,26.5 L64,29 L56.5,31.5 L54,39 L51.5,31.5 L44,29 L51.5,26.5 Z"/>
+    <path android:fillColor="#D9A52E"
+        android:pathData="M26,68 C37,63 46,67 54,75 C62,67 71,63 82,68 L85,74 C72,70 64,74 54,82 C44,74 36,70 23,74 Z"/>
+    <path android:fillColor="#F6D778"
+        android:pathData="M29,66 C41,64 48,69 54,75 C60,69 67,64 79,66 L82,69 C69,67 62,72 54,78 C46,72 39,67 26,69 Z"/>
+    <path android:strokeColor="#E7B647" android:strokeWidth="2.2"
+        android:strokeLineCap="round" android:fillColor="@android:color/transparent"
+        android:pathData="M24,78 Q40,72 54,85 Q68,72 84,78"/>
+</vector>

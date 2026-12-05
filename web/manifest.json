@@ -1,14 +1,20 @@
 {
-    "name": "Tahfidz Quran",
-    "short_name": "Tahfidz Quran",
+    "name": "Mushaf",
+    "short_name": "Mushaf",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#087F5B",
-    "theme_color": "#087F5B",
+    "background_color": "#064735",
+    "theme_color": "#064735",
     "description": "Ruang belajar dan hafalan Al-Quran.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
+        {
+            "src": "icons/mushaf.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        },
         {
             "src": "icons/Icon-192.png",
             "sizes": "192x192",

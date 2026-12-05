@@ -22,7 +22,7 @@ void main() {
         .toList();
     expect(tags.map((item) => item.id).toSet().length, 6);
     expect(tags.first.title, 'Ayat 1');
-    expect(tags.first.album, 'Tahfidz Quran • Surah 1');
+    expect(tags.first.album, 'Mushaf • Surah 1');
     expect(tags.first.artist, 'Mishary Rashid Alafasy');
     expect(tags[2].title, 'Ayat 1');
     expect(tags[2].id, isNot(tags[0].id));
