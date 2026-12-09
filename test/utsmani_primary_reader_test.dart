@@ -13,7 +13,9 @@ void main() {
       (tester) async {
     await boot(tester);
     final root = tester.element(find.byType(Scaffold).first);
-    final edition = await TajweedRepository.shared();
+    // Widget tests use a fake async clock. Loading bundled assets must run
+    // in real async mode, otherwise this await can hang indefinitely.
+    final edition = (await tester.runAsync(TajweedRepository.shared))!;
 
     Navigator.of(root).push(
       MaterialPageRoute<void>(
