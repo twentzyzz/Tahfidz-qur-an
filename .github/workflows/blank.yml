@@ -1,4 +1,4 @@
-name: Build Tahfidz Quran APK
+name: Build Mushaf APK
 
 on:
   push:
@@ -42,12 +42,43 @@ jobs:
         run: flutter test
       - name: Build debug APK
         run: flutter build apk --debug
-      - name: Build release APK for testing (debug signing)
+      # Keep one universal APK for compatibility and baseline size comparison.
+      - name: Build universal release APK for comparison (debug signing)
         run: flutter build apk --release
-      - name: Upload APK
+      - name: Preserve universal APK for comparison
+        run: mkdir -p build/mushaf-universal && cp build/app/outputs/flutter-apk/app-release.apk build/mushaf-universal/app-release.apk
+      # A single phone only needs native libraries for its own architecture.
+      - name: Build smaller APKs for each Android CPU (debug signing)
+        run: flutter build apk --release --split-per-abi
+      - name: Verify offline AI assets, ABI isolation, and APK sizes
+        run: python3 tool/check_apk_sizes.py
+      - name: Test APK size audit script
+        run: python3 -m unittest discover -s tool -p 'test_apk_sizes.py'
+      - name: Upload arm64 APK (most modern Android phones)
         uses: actions/upload-artifact@v6
         with:
-          name: Tahfidz-Quran-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: Mushaf-APK-arm64
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload 32-bit ARM APK (older phones)
+        uses: actions/upload-artifact@v6
+        with:
+          name: Mushaf-APK-arm32
+          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload x86_64 APK (emulators)
+        uses: actions/upload-artifact@v6
+        with:
+          name: Mushaf-APK-x86_64
+          path: build/app/outputs/flutter-apk/app-x86_64-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload universal APK (compatibility fallback)
+        uses: actions/upload-artifact@v6
+        with:
+          name: Mushaf-APK-universal
+          path: build/mushaf-universal/app-release.apk
           if-no-files-found: error
           retention-days: 14
