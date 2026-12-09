@@ -45,6 +45,8 @@ jobs:
       # Keep one universal APK for compatibility and baseline size comparison.
       - name: Build universal release APK for comparison (debug signing)
         run: flutter build apk --release
+      - name: Preserve universal APK for comparison
+        run: mkdir -p build/mushaf-universal && cp build/app/outputs/flutter-apk/app-release.apk build/mushaf-universal/app-release.apk
       # A single phone only needs native libraries for its own architecture.
       - name: Build smaller APKs for each Android CPU (debug signing)
         run: flutter build apk --release --split-per-abi
@@ -77,6 +79,6 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: Mushaf-APK-universal
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/mushaf-universal/app-release.apk
           if-no-files-found: error
           retention-days: 14
