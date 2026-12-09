@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tahfidz_quran/services/quran_repository.dart';
+import 'package:tahfidz_quran/services/tajweed_repository.dart';
 import 'package:tahfidz_quran/services/player_controller.dart';
 
 void main() {
@@ -9,6 +10,8 @@ void main() {
     () async {
       final q = QuranRepository();
       await q.initialize();
+      final edition = await TajweedRepository.shared();
+      expect(edition.verseCount, 6236);
       expect(q.chapters.length, 114);
       var count = 0;
       for (final c in q.chapters) {
@@ -19,6 +22,9 @@ void main() {
           List.generate(c.count, (i) => i + 1),
         );
         for (final v in verses) {
+          // Every Arabic text used throughout the app must equal the
+          // original verified Uthmani Hafs source, not EQuran.id Arabic.
+          expect(v.arabic, edition.verse(v.surah, v.number)?.text);
           expect(v.arabic, isNotEmpty);
           expect(v.translation, isNotEmpty);
           expect(v.audio.keys.toSet(), qaris.keys.toSet());
