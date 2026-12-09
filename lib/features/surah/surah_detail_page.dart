@@ -246,6 +246,19 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
           }
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Rasm Utsmani Hafs',
+                    key: const Key('uthmani-vertical-label'),
+                    style: Theme.of(c).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(c).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
               if (widget.juz != null)
                 _juzToolbar(c, s, verses)
               else
@@ -780,7 +793,7 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
                                     await Clipboard.setData(
                                       ClipboardData(
                                         text:
-                                            '${v.arabic}\n\n${v.translation}\n${s.quran.chapters[v.surah - 1].name} ${v.number} · EQuran.id',
+                                            '${v.arabic}\n\n${v.translation}\n${s.quran.chapters[v.surah - 1].name} ${v.number} · Arab Utsmani Hafs: Quran.ws · Terjemahan: EQuran.id',
                                       ),
                                     );
                                     if (c.mounted) {
