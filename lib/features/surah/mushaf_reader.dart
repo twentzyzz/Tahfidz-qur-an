@@ -400,7 +400,7 @@ class _MushafReaderState extends State<MushafReader> {
                         onPressed: () => perform(sheetContext, () async {
                           await Clipboard.setData(
                             ClipboardData(
-                              text: '${verse.arabic}\n\n${verse.translation}\n${chapter.name} ${verse.number} · EQuran.id',
+                              text: '${verse.arabic}\n\n${verse.translation}\n${chapter.name} ${verse.number} · Arab Utsmani Hafs: Quran.ws · Terjemahan: EQuran.id',
                             ),
                           );
                           if (sheetContext.mounted) {
@@ -648,10 +648,22 @@ class _MushafReaderState extends State<MushafReader> {
               Icon(Icons.menu_book_rounded, color: colors.primary, size: 19),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  context.t('Baca Mushaf', 'Mushaf reading'),
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.t('Baca Mushaf', 'Mushaf reading'),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      'Rasm Utsmani Hafs',
+                      key: const Key('uthmani-primary-label'),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                  ],
                 ),
               ),
               IconButton(
