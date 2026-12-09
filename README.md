@@ -115,17 +115,22 @@ flutter build apk --release
 
 ## APK melalui GitHub Actions
 
-Tidak perlu Flutter, VS Code, atau Android Studio di laptop. Workflow **Build Tahfidz Quran APK** tetap berada di `.github/workflows/blank.yml`; trigger push main, pull request ke main, dan manual `workflow_dispatch` dipertahankan. Pipeline menjalankan pub get dengan lockfile, analyze, test, build release, lalu upload file:
+Tidak perlu Android Studio di laptop untuk mengambil APK pengujian. Workflow **Build Mushaf APK** di `.github/workflows/blank.yml` tetap terpicu saat push `main`, pull request ke `main`, dan `workflow_dispatch` manual. Tahap 8 menambahkan **APK per arsitektur CPU Android** agar perangkat tidak perlu mengunduh library mesin lain. Tidak ada fitur atau model AI yang dihapus.
 
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
+| Artifact GitHub Actions | File di dalam ZIP | Penggunaan |
+|---|---|---|
+| **Mushaf-APK-arm64** | `app-arm64-v8a-release.apk` | HP Android ARM 64-bit (umumnya perangkat modern) |
+| **Mushaf-APK-arm32** | `app-armeabi-v7a-release.apk` | HP ARM 32-bit yang masih kompatibel |
+| **Mushaf-APK-x86_64** | `app-x86_64-release.apk` | Emulator/perangkat Intel 64-bit |
+| **Mushaf-APK-universal** | `app-release.apk` | APK lama yang mendukung beberapa arsitektur; lebih besar |
 
-1. Buka tab **Actions** di repository GitHub, pilih **Build Tahfidz Quran APK**.
-2. Untuk manual: **Run workflow**, pilih branch yang berisi perubahan, lalu jalankan.
-3. Tunggu run selesai hijau. Buka **Artifacts → Tahfidz-Quran-APK**.
-4. Ekstrak ZIP dan pasang `app-release.apk` di HP Android. Izinkan pemasangan dari sumber tersebut jika diminta Android.
+1. Buka **Actions → Build Mushaf APK → run terbaru yang hijau → Artifacts**.
+2. Pilih **Mushaf-APK-arm64** untuk mayoritas HP Android. Di Android Studio, cek CPU perangkat melalui `adb shell getprop ro.product.cpu.abi` bila perlu.
+3. Download artifact yang sesuai, ekstrak ZIP, dan gunakan APK tersebut untuk uji instalasi.
+4. Lihat tabel **Mushaf APK size comparison** pada ringkasan GitHub Actions untuk membandingkan ukuran **sebenarnya**, bukan angka perkiraan.
 
-Artifact disimpan selama 14 hari. Status run terbaru adalah bukti apakah APK versi ini sudah dibangun; hasil build versi lama tidak memvalidasi versi baru.
+Seluruh APK mengikutsertakan model Whisper Tiny offline yang diverifikasi checksum serta data Al-Qur'an; script `tool/check_apk_sizes.py` memastikan model lengkap, library CPU sesuai, dan setiap split APK benar-benar lebih kecil daripada APK universal. Besarnya aset model sekitar **103,6 MB sebelum dikompresi**, jadi APK tidak akan menjadi beberapa MB.
 
-Build number naik menjadi **2**, ID aplikasi dan konfigurasi debug signing dipertahankan. APK release ini untuk pengujian pribadi, belum Google Play. Runner GitHub dapat menghasilkan debug key berbeda, sehingga upgrade APK lama tidak dijamin diterima Android; build number saja tidak menyelesaikan ketidakcocokan signature. Release keystore stabil harus disiapkan melalui Secrets untuk distribusi resmi, tanpa memasukkan private key/password ke Git. Menghapus aplikasi lama untuk mengganti signature akan menghapus data lokalnya.
+**Penting untuk data pengguna:** Semua APK dari GitHub Actions masih ditandatangani dengan **debug key sementara**, sehingga bisa gagal meng-upgrade instalasi lokal yang ditandatangani dengan key berbeda. Jangan menghapus aplikasi berisi progres hanya demi mencoba APK; lakukan backup terlebih dahulu. APK yang di-split juga memiliki penyesuaian `versionCode` sesuai ABI; pindah ke universal build dengan kode versi lebih rendah tidak menjamin upgrade. Untuk penggunaan Android Studio, tetap gunakan `flutter run` seperti biasa; optimasi ini khusus distribusi APK release.
+
+Artifact disimpan **14 hari**. Nama package aplikasi (`id.tahfidz.tahfidz_quran`) dan struktur data pengguna tidak berubah. Rilis resmi Play Store nantinya sebaiknya memakai AAB dan signing produksi yang stabil; **belum termasuk tahap ini**. Baca `docs/M8_APK_OPTIMIZATION.md` untuk langkah QA dan pengukuran.
