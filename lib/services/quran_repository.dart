@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import 'tajweed_repository.dart';
+
 class Verse {
   Verse(this.surah, this.number, this.arabic, this.translation, this.audio);
   final int surah, number;
@@ -53,17 +55,30 @@ class QuranRepository {
     final d = jsonDecode(
       await rootBundle.loadString('assets/data/$number.json'),
     ) as Map;
-    final verses = (d['ayat'] as List)
-        .map(
-          (dynamic a) => Verse(
-            number,
-            a['nomorAyat'] as int,
-            a['teksArab'] as String,
-            a['teksIndonesia'] as String,
-            Map<String, String>.from(a['audio'] as Map),
-          ),
-        )
-        .toList();
+    // Use the same verified Uthmani Hafs edition throughout the app.
+    // Keep EQuran.id translations, per-ayah audio, and stable surah:ayah IDs.
+    // Never mix a different Arabic edition into the verified tajwid offsets.
+    final edition = await TajweedRepository.shared();
+    final verses = <Verse>[];
+    for (final dynamic entry in d['ayat'] as List) {
+      final ayah = entry['nomorAyat'] as int;
+      if (ayah != verses.length + 1) {
+        throw FormatException('Invalid Quran verse sequence: $number:$ayah');
+      }
+      final uthmani = edition.verse(number, ayah);
+      if (uthmani == null || uthmani.text.isEmpty) {
+        throw FormatException('Missing Uthmani Hafs verse: $number:$ayah');
+      }
+      verses.add(
+        Verse(
+          number,
+          ayah,
+          uthmani.text,
+          entry['teksIndonesia'] as String,
+          Map<String, String>.from(entry['audio'] as Map),
+        ),
+      );
+    }
     if (verses.length != chapters[number - 1].count) {
       throw const FormatException('Incomplete verses');
     }
