@@ -10,6 +10,7 @@ import '../../l10n/app_strings.dart';
 import '../../services/quran_repository.dart';
 import '../../widgets/common.dart';
 import '../../widgets/mini_player.dart';
+import '../../widgets/audio_repeat_settings.dart';
 import '../qari/qari_page.dart';
 import '../tahfidz/practice_page.dart';
 import '../offline_recitation/offline_recitation_page.dart';
@@ -37,7 +38,7 @@ class SurahDetailPage extends StatefulWidget {
 
 class _SurahDetailPageState extends State<SurahDetailPage> {
   Future<List<Verse>>? future;
-  int current = 0, start = 1, end = 1, repeat = 1;
+  int current = 0, start = 1, end = 1;
   int _anchor = 0;
   bool hidden = false;
   bool _visibilityCheckQueued = false;
@@ -175,22 +176,13 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
             icon: const Icon(Icons.headphones_rounded, size: 18),
             label: Text(c.t('Pilih Qari', 'Choose reciter')),
           ),
-          DropdownButton<int>(
-            value: repeat,
-            underline: const SizedBox.shrink(),
-            items: [1, 3, 5, 10]
-                .map((n) => DropdownMenuItem(
-                      value: n,
-                      child: Text('$n ×'),
-                    ))
-                .toList(),
-            onChanged: (n) => setState(() => repeat = n!),
-          ),
+          const AudioRepeatButton(),
           FilledButton.tonalIcon(
             onPressed: () => s.player.play(
               verses,
               s.store.get('qari', '05'),
-              repeat,
+              audioRepeatCount(s.store),
+              mode: audioRepeatMode(s.store),
             ),
             icon: const Icon(Icons.play_arrow_rounded, size: 19),
             label: Text(c.t('Putar Juz', 'Play juz')),
@@ -291,17 +283,7 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
                             icon: const Icon(Icons.headphones_rounded),
                             label: Text(c.t('Pilih Qari', 'Choose reciter')),
                           ),
-                          DropdownButton<int>(
-                            value: repeat,
-                            underline: const SizedBox.shrink(),
-                            items: [1, 3, 5, 10]
-                                .map((n) => DropdownMenuItem(
-                                      value: n,
-                                      child: Text('$n ×'),
-                                    ))
-                                .toList(),
-                            onChanged: (n) => setState(() => repeat = n!),
-                          ),
+                          const AudioRepeatButton(),
                           if (widget.memorize)
                             OutlinedButton.icon(
                               onPressed: () => Navigator.push(
@@ -351,7 +333,8 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
                         onPressed: () => s.player.play(
                           verses.sublist(start - 1, end),
                           s.store.get('qari', '05'),
-                          repeat,
+                          audioRepeatCount(s.store),
+                          mode: audioRepeatMode(s.store),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: Text(c.t('Putar rentang', 'Play range')),
@@ -822,7 +805,8 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
                                   onPressed: () => s.player.play(
                                     [v],
                                     s.store.get('qari', '05'),
-                                    repeat,
+                                    audioRepeatCount(s.store),
+                                    mode: audioRepeatMode(s.store),
                                   ),
                                   icon: const Icon(Icons.play_circle),
                                 ),
