@@ -38,6 +38,7 @@ flutter:
     - assets/models/whisper_tiny/
     - assets/data/
     - assets/tajweed/
+    - assets/uthmani/
     - assets/branding/
     - assets/qari/
     - assets/fonts/Amiri-OFL.txt
