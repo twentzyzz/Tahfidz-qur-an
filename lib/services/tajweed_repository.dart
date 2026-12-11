@@ -75,6 +75,10 @@ class TajweedRepository {
 
   static Future<TajweedRepository>? _shared;
 
+  /// Drop the heavy annotations once the Tajwid screen is closed. The
+  /// primary Quran text uses its own small, permanently verified edition.
+  static void releaseUnusedAnnotations() => _shared = null;
+
   static Future<TajweedRepository> shared() =>
       _shared ??= load().catchError((Object error) {
         _shared = null;
