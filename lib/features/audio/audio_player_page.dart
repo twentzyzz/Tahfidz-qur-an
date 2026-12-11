@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/session.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/player_controller.dart';
+import '../../widgets/audio_repeat_settings.dart';
 import '../../core/theme/app_typography.dart';
 import '../qari/qari_page.dart';
 
@@ -100,10 +101,11 @@ class AudioPlayerPage extends StatelessWidget {
                         ),
                         TextButton(
                           onPressed: () => p.play(
-                            List.of(p.verses),
+                            p.verses,
                             p.qari,
                             p.repeats,
                             initialIndex: p.index,
+                            mode: p.repeatMode,
                           ),
                           child: Text(c.t('Coba lagi', 'Retry')),
                         ),
@@ -143,7 +145,7 @@ class AudioPlayerPage extends StatelessWidget {
                         tooltip: c.t('Berikutnya', 'Next'),
                         onPressed:
                             p.loading ||
-                                p.index >= p.verses.length * p.repeats - 1
+                                p.index >= p.queueLength - 1
                             ? null
                             : () => p.move(1),
                         icon: const Icon(Icons.skip_next_rounded),
@@ -151,24 +153,7 @@ class AudioPlayerPage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  DropdownButtonFormField<int>(
-                    key: ValueKey(p.repeats),
-                    initialValue: p.repeats,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.repeat_rounded),
-                      labelText: c.t(
-                        'Ulangi rentang ayat',
-                        'Repeat verse range',
-                      ),
-                    ),
-                    items: [1, 3, 5, 10]
-                        .map(
-                          (n) =>
-                              DropdownMenuItem(value: n, child: Text('$n ×')),
-                        )
-                        .toList(),
-                    onChanged: p.loading ? null : (n) => p.changeRepeats(n!),
-                  ),
+                  const AudioRepeatButton(updateCurrentPlayback: true),
                   const SizedBox(height: 12),
                   TextButton.icon(
                     onPressed: p.stop,
