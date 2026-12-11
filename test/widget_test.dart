@@ -50,7 +50,7 @@ void main() {
         find.byWidgetPredicate(
           (w) => w is SelectableText &&
               ((w.data ?? w.textSpan?.toPlainText() ?? '')
-                  .contains('بِسْمِ')),
+                  .contains('بِسۡمِ')),
         ),
         findsOneWidget,
       );
@@ -132,7 +132,7 @@ void main() {
     final arabic = find.byWidgetPredicate(
       (w) => w is SelectableText &&
               ((w.data ?? w.textSpan?.toPlainText() ?? '')
-                  .contains('بِسْمِ')),
+                  .contains('بِسۡمِ')),
     );
     expect(arabic, findsOneWidget);
     await t.tap(find.byTooltip('Sembunyikan / tampilkan Arab'));
