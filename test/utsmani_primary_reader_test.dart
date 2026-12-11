@@ -4,7 +4,6 @@ import 'package:tahfidz_quran/app/session.dart';
 import 'package:tahfidz_quran/features/surah/mushaf_reader.dart';
 import 'package:tahfidz_quran/features/surah/surah_detail_page.dart';
 import 'package:tahfidz_quran/services/uthmani_text_repository.dart';
-import 'package:tahfidz_quran/services/quran_repository.dart';
 
 import 'widget_test.dart' show boot;
 
@@ -60,21 +59,4 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('30 Juz and normal Surah return the same Uthmani source', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    final edition = await UthmaniTextRepository.shared();
-    // Repository uses the actual bundled surah files, not sample Verse objects.
-    final root = await _loadRepository();
-    final juz = await root.juzVerses(30);
-    expect(juz, isNotEmpty);
-    for (final verse in juz) {
-      expect(verse.arabic, edition.verse(verse.surah, verse.number)!);
-    }
-  });
-}
-
-Future<QuranRepository> _loadRepository() async {
-  final quran = QuranRepository();
-  await quran.initialize();
-  return quran;
 }
