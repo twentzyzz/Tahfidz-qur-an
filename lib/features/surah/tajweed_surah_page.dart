@@ -57,6 +57,9 @@ class _TajweedSurahPageState extends State<TajweedSurahPage> {
     for (final tap in _taps) {
       tap.dispose();
     }
+    // This page is the only consumer of the heavy colored annotation map.
+    // Release the shared reference on exit so it can be garbage-collected.
+    TajweedRepository.releaseUnusedAnnotations();
     super.dispose();
   }
 
