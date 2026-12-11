@@ -22,6 +22,8 @@ class QuranRepository {
   final List<Chapter> chapters = [];
   final List<List<int>> juz = [];
   final Map<int, List<Verse>> _cache = {};
+  TajweedRepository? _uthmaniEdition;
+
   Future<void> initialize() async {
     final rows = jsonDecode(
       await rootBundle.loadString('assets/data/surahs.json'),
@@ -48,6 +50,11 @@ class QuranRepository {
     if (chapters.length != 114 || juz.length != 30) {
       throw const FormatException('Incomplete Quran');
     }
+    // Preload and validate the full Uthmani Hafs edition before showing the
+    // app. Widgets must not start the first large asset load inside a Flutter
+    // fake-async frame (which can leave a FutureBuilder waiting indefinitely).
+    // This also makes it impossible to show Arabic from a mixed edition.
+    _uthmaniEdition = await TajweedRepository.shared();
   }
 
   Future<List<Verse>> surah(int number) async {
@@ -58,7 +65,10 @@ class QuranRepository {
     // Use the same verified Uthmani Hafs edition throughout the app.
     // Keep EQuran.id translations, per-ayah audio, and stable surah:ayah IDs.
     // Never mix a different Arabic edition into the verified tajwid offsets.
-    final edition = await TajweedRepository.shared();
+    final edition = _uthmaniEdition;
+    if (edition == null) {
+      throw StateError('QuranRepository.initialize() must be completed first');
+    }
     final verses = <Verse>[];
     for (final dynamic entry in d['ayat'] as List) {
       final ayah = entry['nomorAyat'] as int;
