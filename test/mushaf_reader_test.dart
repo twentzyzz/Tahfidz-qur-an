@@ -104,7 +104,7 @@ void main() {
     expect(find.text('Al-Fatihah • 2'), findsOneWidget);
     final arabic = find.byWidgetPredicate(
       (widget) => widget is SelectableText &&
-          (widget.textSpan?.toPlainText() ?? '').contains('بِسْمِ'),
+          (widget.textSpan?.toPlainText() ?? '').contains('بِسۡمِ'),
     );
     expect(arabic, findsOneWidget);
 

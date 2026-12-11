@@ -38,8 +38,10 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Analyze Dart code
         run: flutter analyze
+      # Cap concurrent Flutter testers so parallel startup asset loads don't
+      # starve CI CPUs; time out stalled tests rather than hanging the job.
       - name: Run tests
-        run: flutter test
+        run: flutter test --concurrency=3 --timeout=2m
       - name: Build debug APK
         run: flutter build apk --debug
       # Keep one universal APK for compatibility and baseline size comparison.

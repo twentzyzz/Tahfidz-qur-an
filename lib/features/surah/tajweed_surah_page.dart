@@ -180,8 +180,8 @@ class _TajweedSurahPageState extends State<TajweedSurahPage> {
         const SizedBox(height: 10),
         Text(
           c.t(
-            'Teks tajwid: edisi Utsmani Hafs yang dipasangkan dengan anotasi Quran.ws (CC BY 4.0, korpus 0.4.2). Teks pembaca biasa dan terjemahan tetap seperti sebelumnya. Warna hanya sebagian kategori tajwid; bukan penilaian bacaan.',
-            'Tajweed text: the matching Uthmani Hafs edition and Quran.ws annotations (CC BY 4.0, corpus 0.4.2). The normal reader and translation stay unchanged. Colors show selected categories, not a recitation assessment.',
+            'Teks tajwid: edisi Utsmani Hafs yang dipasangkan dengan anotasi Quran.ws (CC BY 4.0, korpus 0.4.2). Teks Arab pada pembaca utama menggunakan edisi Utsmani Hafs yang sama; terjemahan tetap bersumber dari EQuran.id. Warna hanya sebagian kategori tajwid; bukan penilaian bacaan.',
+            'Tajweed text: the matching Uthmani Hafs edition and Quran.ws annotations (CC BY 4.0, corpus 0.4.2). The main Quran reader uses the same Uthmani Hafs edition; translations remain sourced from EQuran.id. Colors show selected categories, not a recitation assessment.',
           ),
           style: Theme.of(c).textTheme.bodySmall,
         ),

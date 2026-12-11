@@ -3,10 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tahfidz_quran/app/app.dart';
+import 'package:tahfidz_quran/services/uthmani_text_repository.dart';
 
 Future<void> boot(WidgetTester t) async {
   rootBundle.clear();
   SharedPreferences.setMockInitialValues({});
+  // rootBundle.loadString on large assets can spawn an isolate. Flutter widget
+  // tests run in fake async, so load and checksum the edition under real async
+  // before rendering the app. Every widget-test entry point shares boot().
+  await t.runAsync(() async => UthmaniTextRepository.shared());
   await t.pumpWidget(const TahfidzApp());
   for (
     var i = 0;
@@ -50,7 +55,7 @@ void main() {
         find.byWidgetPredicate(
           (w) => w is SelectableText &&
               ((w.data ?? w.textSpan?.toPlainText() ?? '')
-                  .contains('بِسْمِ')),
+                  .contains('بِسۡمِ')),
         ),
         findsOneWidget,
       );
@@ -132,7 +137,7 @@ void main() {
     final arabic = find.byWidgetPredicate(
       (w) => w is SelectableText &&
               ((w.data ?? w.textSpan?.toPlainText() ?? '')
-                  .contains('بِسْمِ')),
+                  .contains('بِسۡمِ')),
     );
     expect(arabic, findsOneWidget);
     await t.tap(find.byTooltip('Sembunyikan / tampilkan Arab'));

@@ -1,8 +1,9 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 
-/// A display-only set of precomputed Quran.ws tajwid spans for Hafs.
+/// Precomputed Quran.ws Uthmani Hafs text and matching tajwid spans.
 enum TajweedKind {
   iqlab,
   ikhfa,
@@ -61,8 +62,8 @@ List<TajweedSegment> tajweedSegments(
   return parts;
 }
 
-/// The bundled text and offsets are a matched *edition*. Never apply these
-/// offsets to the EQuran.id text used by the normal MushafReader.
+/// A single verified edition supplies every primary Quran reader and the
+/// tajwid page. Its annotation offsets must only be used on these exact texts.
 class TajweedRepository {
   TajweedRepository._(this._verses);
 
@@ -143,6 +144,22 @@ class TajweedRepository {
         previousEnd = end;
       }
       validated[ref] = TajweedVerse(text, List.unmodifiable(marks));
+    }
+    // Validate the actual bundled Arabic content, not only a digest label in
+    // the JSON metadata. Fail closed rather than showing a mixed/wrong script.
+    final refs = validated.keys.toList()
+      ..sort((a, b) {
+        final left = a.split(':').map(int.parse).toList();
+        final right = b.split(':').map(int.parse).toList();
+        final bySurah = left.first.compareTo(right.first);
+        return bySurah != 0 ? bySurah : left.last.compareTo(right.last);
+      });
+    final canonical = refs
+        .map((ref) => '$ref\u0000${validated[ref]!.text}')
+        .join('\u0001');
+    if (sha256.convert(utf8.encode(canonical)).toString() !=
+        sourceEditionDigest) {
+      throw const FormatException('Uthmani Hafs edition checksum mismatch');
     }
     return TajweedRepository._(Map.unmodifiable(validated));
   }
