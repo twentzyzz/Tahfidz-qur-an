@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/services.dart';
 
 import '../app/session.dart';
@@ -199,10 +199,7 @@ class AudioRepeatButton extends StatelessWidget {
       onPressed: () => _edit(context),
       icon: const Icon(Icons.repeat_rounded, size: 18),
       label: Text(
-        '${context.t('Ulangi', 'Repeat')} $count× · ' +
-            (mode == RepeatMode.verse
-                ? context.t('tiap ayat', 'per verse')
-                : context.t('rentang', 'range')),
+        '${context.t('Ulangi', 'Repeat')} $count× · ${mode == RepeatMode.verse ? context.t('tiap ayat', 'per verse') : context.t('rentang', 'range')}',
       ),
     );
   }
