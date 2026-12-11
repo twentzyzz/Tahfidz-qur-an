@@ -7,6 +7,9 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'quran_repository.dart';
 import 'audio_offline_service.dart';
 
+/// Repeat the entire selection, or complete each ayah N times first.
+enum RepeatMode { range, verse }
+
 const qaris = {
   '01': 'Abdullah Al-Juhany',
   '02': 'Abdul Muhsin Al-Qasim',
@@ -24,7 +27,9 @@ class PlayerController extends ChangeNotifier {
   AudioPlayer? _engine;
   AudioPlayer get engine => _engine ??= createEngine();
   List<Verse> verses = [];
+  static const maxRepeatCount = 20;
   int repeats = 1, index = 0, generation = 0;
+  RepeatMode repeatMode = RepeatMode.range;
   bool loading = false, failed = false;
   String qari = '05';
   StreamSubscription<int?>? _indices;
@@ -41,14 +46,41 @@ class PlayerController extends ChangeNotifier {
     return engine;
   }
 
-  Verse? get current => verses.isEmpty ? null : verses[index % verses.length];
+  int get queueLength => verses.length * repeats;
+  int get currentVerseIndex => verses.isEmpty
+      ? 0
+      : repeatMode == RepeatMode.verse
+          ? (index ~/ repeats).clamp(0, verses.length - 1)
+          : index % verses.length;
+  Verse? get current => verses.isEmpty ? null : verses[currentVerseIndex];
   bool get playing =>
       (_engine?.playing ?? false) &&
       _engine?.processingState != ProcessingState.completed;
-  static List<Verse> expanded(List<Verse> input, int repeat) => [
-    for (var i = 0; i < repeat; i++)
-      for (final v in input) v,
-  ];
+  static List<Verse> expanded(
+    List<Verse> input,
+    int repeat, {
+    RepeatMode mode = RepeatMode.range,
+  }) {
+    if (repeat < 1 || repeat > maxRepeatCount) {
+      throw RangeError.range(repeat, 1, maxRepeatCount, 'repeat');
+    }
+    return [
+      if (mode == RepeatMode.range)
+        for (var round = 0; round < repeat; round++) ...input
+      else
+        for (final verse in input)
+          for (var round = 0; round < repeat; round++) verse,
+    ];
+  }
+
+  static int verseIndexFor(
+    int queueIndex,
+    int verseCount,
+    int repeat, {
+    RepeatMode mode = RepeatMode.range,
+  }) => mode == RepeatMode.range
+      ? queueIndex % verseCount
+      : queueIndex ~/ repeat;
   Future<void> play(
     List<Verse> input,
     String voice,
@@ -56,8 +88,12 @@ class PlayerController extends ChangeNotifier {
     int initialIndex = 0,
     Duration initialPosition = Duration.zero,
     bool autoplay = true,
+    RepeatMode mode = RepeatMode.range,
   }) async {
     if (input.isEmpty) return;
+    if (repeat < 1 || repeat > maxRepeatCount) {
+      throw RangeError.range(repeat, 1, maxRepeatCount, 'repeat');
+    }
     final token = ++generation;
     loading = true;
     failed = false;
@@ -78,21 +114,23 @@ class PlayerController extends ChangeNotifier {
       if (token != generation) return;
       // MediaItem tags let lock-screen and notification controls display
       // accurate verse/reciter details for downloaded and streaming audio.
-      final sources = [
-        for (var round = 0; round < repeat; round++)
-          for (var verseIndex = 0; verseIndex < input.length; verseIndex++)
-            AudioSource.uri(
-              uris[verseIndex],
-              tag: MediaItem(
-                id: '$voice:${input[verseIndex].ref}:$round',
-                album: 'Mushaf • Surah ${input[verseIndex].surah}',
-                title: 'Ayat ${input[verseIndex].number}',
-                artist: qaris[voice] ?? 'Qari',
-              ),
+      // Compute the position instead of duplicating Verse objects or
+      // building a second expanded Verse list in memory.
+      final sources = <AudioSource>[
+        for (var i = 0; i < input.length * repeat; i++)
+          AudioSource.uri(
+            uris[verseIndexFor(i, input.length, repeat, mode: mode)],
+            tag: MediaItem(
+              id: '$voice:${input[verseIndexFor(i, input.length, repeat, mode: mode)].ref}:$i',
+              album: 'Mushaf • Surah ${input[verseIndexFor(i, input.length, repeat, mode: mode)].surah}',
+              title: 'Ayat ${input[verseIndexFor(i, input.length, repeat, mode: mode)].number}',
+              artist: qaris[voice] ?? 'Qari',
             ),
+          ),
       ];
       verses = input;
       repeats = repeat;
+      repeatMode = mode;
       qari = voice;
       index = initialIndex.clamp(0, sources.length - 1);
       await engine.setAudioSources(
@@ -141,23 +179,29 @@ class PlayerController extends ChangeNotifier {
   Future<void> changeQari(String voice) async {
     if (current == null) return;
     await play(
-      List.of(verses),
+      verses,
       voice,
       repeats,
       initialIndex: index,
+      mode: repeatMode,
       initialPosition: position,
       autoplay: playing,
     );
   }
 
-  Future<void> changeRepeats(int count) async {
+  Future<void> changeRepeats(int count, {RepeatMode? mode}) async {
     if (current == null) return;
+    final nextMode = mode ?? repeatMode;
+    final verseIndex = currentVerseIndex;
     await play(
-      List.of(verses),
+      verses,
       qari,
       count,
-      initialIndex: index % verses.length,
+      initialIndex: nextMode == RepeatMode.verse
+          ? verseIndex * count
+          : verseIndex,
       autoplay: playing,
+      mode: nextMode,
     );
   }
 
@@ -188,7 +232,7 @@ class PlayerController extends ChangeNotifier {
     try {
       await engine.seek(
         Duration.zero,
-        index: (index + delta).clamp(0, verses.length * repeats - 1),
+        index: (index + delta).clamp(0, queueLength - 1),
       );
     } catch (_) {
       failed = true;

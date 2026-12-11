@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/quran_repository.dart';
 import '../../services/player_controller.dart';
+import '../../widgets/audio_repeat_settings.dart';
 import '../../widgets/common.dart';
 import '../qari/qari_page.dart';
 
@@ -391,7 +392,8 @@ class _MushafReaderState extends State<MushafReader> {
                         onPressed: () => session.player.play(
                           [verse],
                           session.store.get('qari', '05'),
-                          1,
+                          audioRepeatCount(session.store),
+                          mode: audioRepeatMode(session.store),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: Text(sheetContext.t('Putar ayat', 'Play verse')),
@@ -690,7 +692,8 @@ class _MushafReaderState extends State<MushafReader> {
                 onPressed: () => session.player.play(
                   widget.verses,
                   session.store.get('qari', '05'),
-                  1,
+                  audioRepeatCount(session.store),
+                  mode: audioRepeatMode(session.store),
                 ),
               ),
             ],
@@ -811,12 +814,14 @@ class _MushafReaderState extends State<MushafReader> {
                   ),
                 ),
               ),
+              const AudioRepeatButton(compact: true),
               IconButton(
                 tooltip: context.t('Putar ayat', 'Play verse'),
                 onPressed: () => session.player.play(
                   [selectedVerse],
                   session.store.get('qari', '05'),
-                  1,
+                  audioRepeatCount(session.store),
+                  mode: audioRepeatMode(session.store),
                 ),
                 icon: const Icon(Icons.play_arrow_rounded),
               ),

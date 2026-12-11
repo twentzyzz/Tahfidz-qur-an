@@ -21,10 +21,14 @@ class Chapter {
 class QuranRepository {
   final List<Chapter> chapters = [];
   final List<List<int>> juz = [];
+  // A bounded LRU holds only recently opened surahs; the previous cache
+  // retained all 6,236 Verse objects for the entire app session.
+  static const maxCachedSurahs = 8;
   final Map<int, List<Verse>> _cache = {};
   UthmaniTextRepository? _uthmaniEdition;
 
   Future<void> initialize() async {
+    _cache.clear();
     final rows = jsonDecode(
       await rootBundle.loadString('assets/data/surahs.json'),
     ) as List;
@@ -57,7 +61,12 @@ class QuranRepository {
   }
 
   Future<List<Verse>> surah(int number) async {
-    if (_cache.containsKey(number)) return _cache[number]!;
+    // Dart Map preserves insertion order; remove/reinsert on hit for LRU.
+    final cached = _cache.remove(number);
+    if (cached != null) {
+      _cache[number] = cached;
+      return cached;
+    }
     final d = jsonDecode(
       await rootBundle.loadString('assets/data/$number.json'),
     ) as Map;
@@ -91,7 +100,11 @@ class QuranRepository {
     if (verses.length != chapters[number - 1].count) {
       throw const FormatException('Incomplete verses');
     }
-    return _cache[number] = verses;
+    _cache[number] = verses;
+    if (_cache.length > maxCachedSurahs) {
+      _cache.remove(_cache.keys.first);
+    }
+    return verses;
   }
 
   /// Returns the juz containing a valid surah/ayah reference, if any.
