@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
-import 'tajweed_repository.dart';
+import 'uthmani_text_repository.dart';
 
 class Verse {
   Verse(this.surah, this.number, this.arabic, this.translation, this.audio);
@@ -22,7 +22,7 @@ class QuranRepository {
   final List<Chapter> chapters = [];
   final List<List<int>> juz = [];
   final Map<int, List<Verse>> _cache = {};
-  TajweedRepository? _uthmaniEdition;
+  UthmaniTextRepository? _uthmaniEdition;
 
   Future<void> initialize() async {
     final rows = jsonDecode(
@@ -50,11 +50,10 @@ class QuranRepository {
     if (chapters.length != 114 || juz.length != 30) {
       throw const FormatException('Incomplete Quran');
     }
-    // Preload and validate the full Uthmani Hafs edition before showing the
-    // app. Widgets must not start the first large asset load inside a Flutter
-    // fake-async frame (which can leave a FutureBuilder waiting indefinitely).
-    // This also makes it impossible to show Arabic from a mixed edition.
-    _uthmaniEdition = await TajweedRepository.shared();
+    // Load the small Arabic-only Uthmani Hafs edition before revealing UI.
+    // The complete annotated Tajwid data is only loaded if Tajwid is opened.
+    // A verified shared edition prevents widget fake-async stalls and mixed scripts.
+    _uthmaniEdition = await UthmaniTextRepository.shared();
   }
 
   Future<List<Verse>> surah(int number) async {
@@ -76,14 +75,14 @@ class QuranRepository {
         throw FormatException('Invalid Quran verse sequence: $number:$ayah');
       }
       final uthmani = edition.verse(number, ayah);
-      if (uthmani == null || uthmani.text.isEmpty) {
+      if (uthmani == null || uthmani.isEmpty) {
         throw FormatException('Missing Uthmani Hafs verse: $number:$ayah');
       }
       verses.add(
         Verse(
           number,
           ayah,
-          uthmani.text,
+          uthmani,
           entry['teksIndonesia'] as String,
           Map<String, String>.from(entry['audio'] as Map),
         ),
