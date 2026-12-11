@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tahfidz_quran/app/session.dart';
 import 'package:tahfidz_quran/services/player_controller.dart';
