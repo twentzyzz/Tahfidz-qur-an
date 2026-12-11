@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tahfidz_quran/app/session.dart';
 import 'package:tahfidz_quran/features/surah/mushaf_reader.dart';
 import 'package:tahfidz_quran/features/surah/surah_detail_page.dart';
-import 'package:tahfidz_quran/services/tajweed_repository.dart';
+import 'package:tahfidz_quran/services/uthmani_text_repository.dart';
 import 'package:tahfidz_quran/services/quran_repository.dart';
 
 import 'widget_test.dart' show boot;
@@ -15,7 +15,7 @@ void main() {
     final root = tester.element(find.byType(Scaffold).first);
     // Widget tests use a fake async clock. Loading bundled assets must run
     // in real async mode, otherwise this await can hang indefinitely.
-    final edition = (await tester.runAsync(TajweedRepository.shared))!;
+    final edition = (await tester.runAsync(UthmaniTextRepository.shared))!;
 
     Navigator.of(root).push(
       MaterialPageRoute<void>(
@@ -31,7 +31,7 @@ void main() {
     final reader = tester.widget<MushafReader>(find.byType(MushafReader));
     expect(reader.verses, hasLength(7));
     for (final verse in reader.verses) {
-      expect(verse.arabic, edition.verse(verse.surah, verse.number)!.text);
+      expect(verse.arabic, edition.verse(verse.surah, verse.number)!);
     }
     expect(find.byKey(const Key('uthmani-primary-label')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -62,13 +62,13 @@ void main() {
 
   test('30 Juz and normal Surah return the same Uthmani source', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final edition = await TajweedRepository.shared();
+    final edition = await UthmaniTextRepository.shared();
     // Repository uses the actual bundled surah files, not sample Verse objects.
     final root = await _loadRepository();
     final juz = await root.juzVerses(30);
     expect(juz, isNotEmpty);
     for (final verse in juz) {
-      expect(verse.arabic, edition.verse(verse.surah, verse.number)!.text);
+      expect(verse.arabic, edition.verse(verse.surah, verse.number)!);
     }
   });
 }
