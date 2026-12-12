@@ -46,7 +46,18 @@ void main() {
     expect(find.byKey(const Key('daily-dua-arabic')), findsOneWidget);
     expect(find.byKey(const Key('daily-dua-meaning')), findsOneWidget);
     expect(find.text('Sahih al-Bukhari 6324'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('daily-dua-copy')));
+    // The detail screen is lazily built. Scroll until the copy button is
+    // actually in the viewport before trying to tap it.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('daily-dua-copy')),
+      220,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('daily-dua-detail-content')),
+        matching: find.byType(Scrollable),
+      ).first,
+      maxScrolls: 20,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('daily-dua-copy')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
