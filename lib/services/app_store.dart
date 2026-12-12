@@ -50,6 +50,19 @@ class AppStore extends ChangeNotifier {
   Map<String, dynamic> map(String key) =>
       Map<String, dynamic>.from(data[key] as Map? ?? {});
 
+  /// Favorite dua IDs are stored locally; no account or network is needed.
+  Future<void> toggleDailyDuaFavorite(String id) => update((next) {
+    final favorites = Map<String, dynamic>.from(
+      next['dailyDuaFavorites'] as Map? ?? {},
+    );
+    if (favorites[id] == true) {
+      favorites.remove(id);
+    } else {
+      favorites[id] = true;
+    }
+    next['dailyDuaFavorites'] = favorites;
+  });
+
   /// Keep legacy last-ayah data and its reader mode in one durable write.
   /// Existing installations without lastReader continue in Al-Qur'an mode.
   Future<void> rememberReadingPosition({
