@@ -33,8 +33,7 @@ void main() {
   test('Search works across Indonesian, romanization and Arabic without marks',
       () {
     expect(DailyDuaCatalog.filter(query: 'makan').length, 2);
-    expect(DailyDuaCatalog.filter(query: 'bismillah'),
-        isEmpty); // Latin spelling is written Bismillāh with a macron.
+    expect(DailyDuaCatalog.filter(query: 'bismillah').length, 2);
     expect(DailyDuaCatalog.filter(query: 'amūtu').single.id, 'sebelum-tidur');
     expect(DailyDuaCatalog.filter(query: 'غفرانك').single.id,
         'keluar-kamar-mandi');
