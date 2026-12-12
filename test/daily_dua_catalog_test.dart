@@ -33,7 +33,8 @@ void main() {
   test('Search works across Indonesian, romanization and Arabic without marks',
       () {
     expect(DailyDuaCatalog.filter(query: 'makan').length, 2);
-    expect(DailyDuaCatalog.filter(query: 'bismillah').length, 2);
+    // Also matches the leaving-home invocation beginning with Bismillah.
+    expect(DailyDuaCatalog.filter(query: 'bismillah').length, 3);
     expect(DailyDuaCatalog.filter(query: 'amūtu').single.id, 'sebelum-tidur');
     expect(DailyDuaCatalog.filter(query: 'غفرانك').single.id,
         'keluar-kamar-mandi');
