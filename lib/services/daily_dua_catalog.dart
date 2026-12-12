@@ -188,6 +188,14 @@ abstract final class DailyDuaCatalog {
 
   static String normalize(String input) => input.toLowerCase()
       .replaceAll(RegExp(r'[\u064B-\u065F\u0670]'), '')
+      // Treat Latin vowels with macrons the same as their plain forms.
+      .replaceAll(RegExp(r'[āáàâä]'), 'a')
+      .replaceAll(RegExp(r'[īíìîï]'), 'i')
+      .replaceAll(RegExp(r'[ūúùûü]'), 'u')
+      .replaceAll('ḥ', 'h')
+      .replaceAll('ṣ', 's')
+      .replaceAll('ẓ', 'z')
+      .replaceAll('ḍ', 'd')
       .trim();
 
   static List<DailyDua> filter({
