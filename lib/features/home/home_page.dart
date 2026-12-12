@@ -13,6 +13,7 @@ import '../surah/surah_detail_page.dart';
 import '../tahfidz/tahfidz_page.dart';
 import '../progress/progress_page.dart';
 import '../prayer/prayer_page.dart';
+import '../dua/daily_dua_page.dart';
 import '../settings/settings_page.dart';
 import '../notifications/notifications_page.dart';
 import '../qari/qari_page.dart';
@@ -114,6 +115,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               onProgress: () => setState(() => index = 4),
               onQari: () => open(const QariPage()),
               onPrayer: () => open(const PrayerPage()),
+              onDailyDua: () => open(const DailyDuaPage()),
               onResume: (surah, verse) => open(
                 SurahDetailPage(
                   number: surah,
@@ -165,11 +167,12 @@ class _Dashboard extends StatelessWidget {
     required this.onProgress,
     required this.onQari,
     required this.onPrayer,
+    required this.onDailyDua,
     required this.onDetail,
     required this.onResume,
     required this.onContinueReading,
   });
-  final VoidCallback onSurahs, onJuz, onMemorize, onProgress, onQari, onPrayer;
+  final VoidCallback onSurahs, onJuz, onMemorize, onProgress, onQari, onPrayer, onDailyDua;
   final void Function(int, int) onDetail, onResume;
   final void Function(int, int, int?) onContinueReading;
 
@@ -584,6 +587,27 @@ class _Dashboard extends StatelessWidget {
                   ],
                 );
               },
+            ),
+            const SizedBox(height: 16),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('home-daily-dua-shortcut'),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 10),
+                leading: CircleAvatar(
+                  backgroundColor: cs.primaryContainer,
+                  child: Icon(Icons.auto_stories_rounded, color: cs.primary),
+                ),
+                title: Text(context.t('Doa Harian', 'Daily Duas'),
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text(context.t(
+                  'Doa pilihan, arti dan sumber • offline',
+                  'Selected duas, meanings and sources • offline',
+                )),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                onTap: onDailyDua,
+              ),
             ),
             const SizedBox(height: 22),
             Card(
