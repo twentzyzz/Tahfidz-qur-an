@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "items": [
+    {
+      "id": "doa-nabi-yunus",
+      "title": "Doa Nabi Yunus",
+      "titleEn": "Supplication of Prophet Yunus",
+      "category": "Al-Qur’an",
+      "arabic": "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+      "latin": "Lā ilāha illā anta, subḥānaka innī kuntu minaẓ-ẓālimīn.",
+      "meaning": "Tidak ada Tuhan selain Engkau. Mahasuci Engkau. Sungguh, aku termasuk orang-orang yang zalim.",
+      "meaningEn": "There is no god except You. Glory be to You. Indeed, I have been among the wrongdoers.",
+      "source": "QS. Al-Anbiya 21:87 (petikan ayat)",
+      "sourceUrl": "https://quran.com/21/87"
+    }
+  ]
+}
