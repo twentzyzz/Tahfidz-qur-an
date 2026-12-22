@@ -23,7 +23,6 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
   String _query = '';
   DailyDuaUpdates? _updates;
   bool _syncing = false;
-  bool _syncAttempted = false;
 
   @override
   void didChangeDependencies() {
@@ -42,7 +41,6 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
     if (!mounted) return;
     setState(() {
       _syncing = false;
-      _syncAttempted = true;
     });
     if (changed) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -67,7 +65,25 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       key: const Key('daily-dua-page'),
-      appBar: AppBar(title: Text(context.t('Doa Harian', 'Daily Duas'))),
+      appBar: AppBar(
+        title: Text(context.t('Doa Harian', 'Daily Duas')),
+        actions: [
+          IconButton(
+            key: const Key('daily-dua-refresh'),
+            tooltip: _syncing
+                ? context.t('Memeriksa pembaruan', 'Checking updates')
+                : context.t('Perbarui doa', 'Refresh prayers'),
+            onPressed: _syncing ? null : _sync,
+            icon: _syncing
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync_rounded),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 840),
@@ -112,29 +128,6 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
                       ),
                     ],
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _syncing
-                            ? context.t('Memeriksa doa terbaru…', 'Checking new prayers…')
-                            : _syncAttempted
-                                ? context.t('Doa tersimpan dapat dibaca offline', 'Saved prayers available offline')
-                                : context.t('Memuat doa offline', 'Loading offline prayers'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                    TextButton.icon(
-                      key: const Key('daily-dua-refresh'),
-                      onPressed: _syncing ? null : _sync,
-                      icon: const Icon(Icons.sync_rounded, size: 18),
-                      label: Text(context.t('Perbarui', 'Refresh')),
-                    ),
-                  ],
                 ),
               ),
               Padding(
