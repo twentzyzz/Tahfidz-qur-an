@@ -5,9 +5,10 @@ import '../../app/session.dart';
 import '../../core/theme/app_typography.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/daily_dua_catalog.dart';
+import '../../services/daily_dua_updates_service.dart';
 import '../../widgets/common.dart';
 
-/// Offline daily supplications. Nothing is downloaded when this screen opens.
+/// Offline-first daily supplications with optional, reviewed remote additions.
 class DailyDuaPage extends StatefulWidget {
   const DailyDuaPage({super.key});
 
@@ -20,6 +21,33 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
   String _category = 'Semua';
   bool _favoritesOnly = false;
   String _query = '';
+  DailyDuaUpdatesService? _updates;
+  DailyDuaUpdateSnapshot _snapshot = const DailyDuaUpdateSnapshot();
+  bool _checking = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_updates != null) return;
+    // Read a previous verified download synchronously. The first screen
+    // never depends on Internet, and bundled duas always remain accessible.
+    _updates = DailyDuaUpdatesService(prefs: Session.of(context).store.prefs);
+    _snapshot = _updates!.cached;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refresh();
+    });
+  }
+
+  Future<void> _refresh() async {
+    if (_checking || _updates == null) return;
+    setState(() => _checking = true);
+    final result = await _updates!.refresh();
+    if (!mounted) return;
+    setState(() {
+      _snapshot = result;
+      _checking = false;
+    });
+  }
 
   @override
   void dispose() {
@@ -33,7 +61,22 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       key: const Key('daily-dua-page'),
-      appBar: AppBar(title: Text(context.t('Doa Harian', 'Daily Duas'))),
+      appBar: AppBar(
+        title: Text(context.t('Doa Harian', 'Daily Duas')),
+        actions: [
+          IconButton(
+            key: const Key('daily-dua-refresh'),
+            tooltip: context.t('Periksa pembaruan doa', 'Check dua updates'),
+            onPressed: _checking ? null : _refresh,
+            icon: _checking
+                ? const SizedBox(
+                    width: 20, height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync_rounded),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 840),
@@ -68,8 +111,8 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
                             const SizedBox(height: 5),
                             Text(
                               context.t(
-                                '12 doa pilihan • Arab, latin, arti dan rujukan. Bisa dibaca offline.',
-                                '12 selected duas • Arabic, transliteration, meaning and sources. Available offline.',
+                                '${DailyDuaCatalog.items.length + _snapshot.items.length} doa pilihan • Arab, latin, arti dan rujukan. Bisa dibaca offline.',
+                                '${DailyDuaCatalog.items.length + _snapshot.items.length} selected duas • Arabic, transliteration, meaning and sources. Available offline.',
                               ),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
@@ -77,6 +120,26 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text(
+                  _checking
+                      ? context.t('Memeriksa doa terbaru…', 'Checking for new duas…')
+                      : _snapshot.checkedOnline
+                          ? context.t(
+                              'Konten terbaru sudah diperiksa',
+                              'Latest content checked',
+                            )
+                          : context.t(
+                              'Mode offline • doa tersimpan tetap tersedia',
+                              'Offline mode • saved duas are available',
+                            ),
+                  key: const Key('daily-dua-update-status'),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -153,6 +216,7 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
                       category: _category,
                       favoritesOnly: _favoritesOnly,
                       favoriteIds: favorites,
+                      extraItems: _snapshot.items,
                     );
                     return Column(
                       children: [
