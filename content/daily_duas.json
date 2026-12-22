@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "reviewed": true,
+  "revision": "2026-12-22-01",
+  "items": [
+    {
+      "id": "kelapangan-hati",
+      "title": "Memohon Kelapangan Hati",
+      "titleEn": "Seeking ease in the heart",
+      "category": "Al-Qur’an",
+      "arabic": "رَبِّ اشْرَحْ لِي صَدْرِي",
+      "latin": "Rabbisyraḥ lī ṣadrī.",
+      "meaning": "Wahai Tuhanku, lapangkanlah dadaku.",
+      "meaningEn": "My Lord, expand my chest for me.",
+      "source": "QS. Taha 20:25 (petikan ayat)",
+      "sourceUrl": "https://quran.com/20/25"
+    }
+  ]
+}
