@@ -5,9 +5,10 @@ import '../../app/session.dart';
 import '../../core/theme/app_typography.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/daily_dua_catalog.dart';
+import '../../services/daily_dua_updates.dart';
 import '../../widgets/common.dart';
 
-/// Offline daily supplications. Nothing is downloaded when this screen opens.
+/// Bundled prayers work offline; reviewed supplements sync when online.
 class DailyDuaPage extends StatefulWidget {
   const DailyDuaPage({super.key});
 
@@ -20,10 +21,41 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
   String _category = 'Semua';
   bool _favoritesOnly = false;
   String _query = '';
+  DailyDuaUpdates? _updates;
+  bool _syncing = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_updates != null) return;
+    _updates = DailyDuaUpdates(Session.of(context).store);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _sync();
+    });
+  }
+
+  Future<void> _sync() async {
+    if (_syncing) return;
+    setState(() => _syncing = true);
+    final changed = await _updates!.refresh();
+    if (!mounted) return;
+    setState(() {
+      _syncing = false;
+    });
+    if (changed) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.t(
+          'Doa tambahan terbaru telah tersimpan untuk dibaca offline.',
+          'New supplications saved for offline reading.',
+        )),
+      ));
+    }
+  }
 
   @override
   void dispose() {
     _search.dispose();
+    _updates?.dispose();
     super.dispose();
   }
 
@@ -33,7 +65,25 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       key: const Key('daily-dua-page'),
-      appBar: AppBar(title: Text(context.t('Doa Harian', 'Daily Duas'))),
+      appBar: AppBar(
+        title: Text(context.t('Doa Harian', 'Daily Duas')),
+        actions: [
+          IconButton(
+            key: const Key('daily-dua-refresh'),
+            tooltip: _syncing
+                ? context.t('Memeriksa pembaruan', 'Checking updates')
+                : context.t('Perbarui doa', 'Refresh prayers'),
+            onPressed: _syncing ? null : _sync,
+            icon: _syncing
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync_rounded),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 840),
@@ -68,8 +118,8 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
                             const SizedBox(height: 5),
                             Text(
                               context.t(
-                                '12 doa pilihan • Arab, latin, arti dan rujukan. Bisa dibaca offline.',
-                                '12 selected duas • Arabic, transliteration, meaning and sources. Available offline.',
+                                'Doa pilihan • Arab, latin, arti dan rujukan. Bisa dibaca offline.',
+                                'Selected duas • Arabic, transliteration, meaning and sources. Available offline.',
                               ),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
@@ -149,6 +199,7 @@ class _DailyDuaPageState extends State<DailyDuaPage> {
                         .map((entry) => entry.key)
                         .toSet();
                     final filtered = DailyDuaCatalog.filter(
+                      source: _updates?.available ?? DailyDuaCatalog.items,
                       query: _query,
                       category: _category,
                       favoritesOnly: _favoritesOnly,
