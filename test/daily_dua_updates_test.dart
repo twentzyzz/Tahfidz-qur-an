@@ -31,7 +31,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final store = AppStore(prefs);
     final responseText = _document([_newDua]);
-    final client = MockClient((_) async => http.Response(responseText, 200));
+    final client = MockClient((_) async => http.Response.bytes(utf8.encode(responseText), 200));
     final updates = DailyDuaUpdates(store, client: client);
     expect(updates.available.length, 12);
     expect(await updates.refresh(), isTrue);
@@ -50,7 +50,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final store = AppStore(await SharedPreferences.getInstance());
     final online = DailyDuaUpdates(store,
-        client: MockClient((_) async => http.Response(_document([_newDua]), 200)));
+        client: MockClient((_) async => http.Response.bytes(utf8.encode(_document([_newDua])), 200)));
     expect(await online.refresh(), isTrue);
     final offline = DailyDuaUpdates(store,
         client: MockClient((_) async => http.Response('No network', 503)));
