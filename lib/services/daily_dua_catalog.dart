@@ -203,10 +203,11 @@ abstract final class DailyDuaCatalog {
     String category = 'Semua',
     bool favoritesOnly = false,
     Set<String> favoriteIds = const {},
+    List<DailyDua> extraItems = const [],
   }) {
     final needle = normalize(query);
     return [
-      for (final dua in items)
+      for (final dua in [...items, ...extraItems])
         if ((category == 'Semua' || dua.category == category) &&
             (!favoritesOnly || favoriteIds.contains(dua.id)) &&
             (needle.isEmpty ||
