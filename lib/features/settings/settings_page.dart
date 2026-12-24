@@ -726,8 +726,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           return _InfoPill(
                             label: version == null
                                 ? 'Mushaf'
-                                : 'v' + version.name + ' (' +
-                                    version.code.toString() + ')',
+                                : 'v${version.name} (${version.code})',
                           );
                         },
                       ),
@@ -800,7 +799,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           applicationName: 'Mushaf',
                           applicationVersion: version == null
                               ? 'Mushaf'
-                              : version.name + ' (' + version.code.toString() + ')',
+                              : '${version.name} (${version.code})',
                         );
                       },
                       icon: const Icon(Icons.gavel_rounded, size: 20),
