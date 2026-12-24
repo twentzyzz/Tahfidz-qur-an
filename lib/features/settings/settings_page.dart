@@ -1,5 +1,6 @@
 import '../qari/qari_page.dart';
 import 'backup_page.dart';
+import 'update_check_page.dart';
 import '../../services/player_controller.dart';
 import '../../core/constants/app_colors.dart';
 
@@ -713,6 +714,32 @@ class _SettingsPageState extends State<SettingsPage> {
                       _InfoPill(label: 'v1.1.0 (2)'),
                       _InfoPill(label: c.t('6 qari', '6 reciters')),
                     ],
+                  ),
+                  const Divider(height: 20),
+                  ListTile(
+                    key: const Key('settings-check-updates'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const _SettingIcon(icon: Icons.system_update_alt_rounded),
+                    title: Text(
+                      c.t('Cek pembaruan aplikasi', 'Check app updates'),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    subtitle: Text(
+                      c.t(
+                        'Periksa versi APK resmi terbaru di GitHub.',
+                        'Look for a newer official APK on GitHub.',
+                      ),
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      color: colors.primary,
+                    ),
+                    onTap: () => Navigator.push(
+                      c,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UpdateCheckPage(),
+                      ),
+                    ),
                   ),
                   const Divider(height: 30),
                   _AboutLine(
