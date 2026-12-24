@@ -153,8 +153,7 @@ class _UpdateCheckPageState extends State<UpdateCheckPage> {
                         if (current != null) ...[
                           const SizedBox(height: 10),
                           Text(
-                            context.t('Versi terpasang: ', 'Installed version: ') +
-                                current.name + ' (' + current.code.toString() + ')',
+                            "${context.t('Versi terpasang: ', 'Installed version: ')}${current.name} (${current.code})",
                             key: const Key('mushaf-installed-version'),
                           ),
                         ],
