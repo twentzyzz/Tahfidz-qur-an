@@ -89,12 +89,20 @@ jobs:
           flutter test --concurrency=3 --timeout=2m
 
       - name: Build production-signed universal APK
+        env:
+          MUSHAF_RELEASE_STORE_PASSWORD: ${{ secrets.MUSHAF_RELEASE_STORE_PASSWORD }}
+          MUSHAF_RELEASE_KEY_ALIAS: ${{ secrets.MUSHAF_RELEASE_KEY_ALIAS }}
+          MUSHAF_RELEASE_KEY_PASSWORD: ${{ secrets.MUSHAF_RELEASE_KEY_PASSWORD }}
         run: |
           flutter build apk --release
           mkdir -p release-assets
           cp build/app/outputs/flutter-apk/app-release.apk release-assets/Mushaf-universal.apk
 
       - name: Build production-signed split APKs
+        env:
+          MUSHAF_RELEASE_STORE_PASSWORD: ${{ secrets.MUSHAF_RELEASE_STORE_PASSWORD }}
+          MUSHAF_RELEASE_KEY_ALIAS: ${{ secrets.MUSHAF_RELEASE_KEY_ALIAS }}
+          MUSHAF_RELEASE_KEY_PASSWORD: ${{ secrets.MUSHAF_RELEASE_KEY_PASSWORD }}
         run: |
           flutter build apk --release --split-per-abi
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk release-assets/Mushaf-arm64.apk
