@@ -2,6 +2,8 @@ package id.tahfidz.tahfidz_quran
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,6 +20,40 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "id.tahfidz.tahfidz_quran/updates"
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "getVersion" -> {
+                        val info = packageManager.getPackageInfo(packageName, 0)
+                        @Suppress("DEPRECATION")
+                        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            info.longVersionCode
+                        } else {
+                            info.versionCode.toLong()
+                        }
+                        result.success(mapOf(
+                            "name" to (info.versionName ?: ""),
+                            "code" to code
+                        ))
+                    }
+                    "openOfficialReleases" -> {
+                        // This URL is fixed in native code, not taken from a remote feed.
+                        val official = "https://github.com/twentzyzz/Tahfidz-qur-an/releases/latest"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(official)).apply {
+                            addCategory(Intent.CATEGORY_BROWSABLE)
+                        }
+                        startActivity(intent)
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (error: Exception) {
+                result.error("update", error.message ?: "Update check failed", null)
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 if (waiting != null) {
