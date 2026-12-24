@@ -1,5 +1,7 @@
 import '../qari/qari_page.dart';
 import 'backup_page.dart';
+import 'update_check_page.dart';
+import '../../services/mushaf_update_service.dart';
 import '../../services/player_controller.dart';
 import '../../core/constants/app_colors.dart';
 
@@ -22,6 +24,13 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool busy = false;
+  late final Future<InstalledMushafVersion?> installedVersionFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    installedVersionFuture = MushafUpdateService.androidInstalledVersion();
+  }
   Future<void> chooseCity([String query = '']) async {
     final s = Session.of(context);
     final chosen = await showSearch<String>(
@@ -710,9 +719,45 @@ class _SettingsPageState extends State<SettingsPage> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _InfoPill(label: 'v1.1.0 (2)'),
+                      FutureBuilder<InstalledMushafVersion?>(
+                        future: installedVersionFuture,
+                        builder: (context, snapshot) {
+                          final version = snapshot.data;
+                          return _InfoPill(
+                            label: version == null
+                                ? 'Mushaf'
+                                : 'v${version.name} (${version.code})',
+                          );
+                        },
+                      ),
                       _InfoPill(label: c.t('6 qari', '6 reciters')),
                     ],
+                  ),
+                  const Divider(height: 20),
+                  ListTile(
+                    key: const Key('settings-check-updates'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const _SettingIcon(icon: Icons.system_update_alt_rounded),
+                    title: Text(
+                      c.t('Cek pembaruan aplikasi', 'Check app updates'),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    subtitle: Text(
+                      c.t(
+                        'Periksa versi APK resmi terbaru di GitHub.',
+                        'Look for a newer official APK on GitHub.',
+                      ),
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      color: colors.primary,
+                    ),
+                    onTap: () => Navigator.push(
+                      c,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UpdateCheckPage(),
+                      ),
+                    ),
                   ),
                   const Divider(height: 30),
                   _AboutLine(
@@ -746,11 +791,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   SizedBox(
                     width: double.infinity,
                     child: TextButton.icon(
-                      onPressed: () => showLicensePage(
-                        context: c,
-                        applicationName: 'Mushaf',
-                        applicationVersion: '1.1.0 (2)',
-                      ),
+                      onPressed: () async {
+                        final version = await installedVersionFuture;
+                        if (!c.mounted) return;
+                        showLicensePage(
+                          context: c,
+                          applicationName: 'Mushaf',
+                          applicationVersion: version == null
+                              ? 'Mushaf'
+                              : '${version.name} (${version.code})',
+                        );
+                      },
                       icon: const Icon(Icons.gavel_rounded, size: 20),
                       label: Text(
                         c.t('Lisensi font & pustaka', 'Font & library licenses'),

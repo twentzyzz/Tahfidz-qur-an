@@ -4,8 +4,39 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Production release credentials are read from CI environment / local secret store.
+// The existing Actions comparison builds intentionally continue to use debug
+// signing, but the dedicated public release workflow MUST provide these values.
+val mushafReleaseKeystorePath = System.getenv("MUSHAF_RELEASE_KEYSTORE_PATH")
+val mushafReleaseStorePassword = System.getenv("MUSHAF_RELEASE_STORE_PASSWORD")
+val mushafReleaseKeyAlias = System.getenv("MUSHAF_RELEASE_KEY_ALIAS")
+val mushafReleaseKeyPassword = System.getenv("MUSHAF_RELEASE_KEY_PASSWORD")
+val mushafReleaseCredentialsReady = listOf(
+    mushafReleaseKeystorePath,
+    mushafReleaseStorePassword,
+    mushafReleaseKeyAlias,
+    mushafReleaseKeyPassword,
+).all { !it.isNullOrBlank() }
+val mushafRequireSignedRelease =
+    System.getenv("MUSHAF_REQUIRE_RELEASE_SIGNING") == "true"
+
+if (mushafRequireSignedRelease && !mushafReleaseCredentialsReady) {
+    error("Production signing required; configure all MUSHAF_RELEASE_* credentials")
+}
+
 android {
     namespace = "id.tahfidz.tahfidz_quran"
+
+    signingConfigs {
+        if (mushafReleaseCredentialsReady) {
+            create("mushafRelease") {
+                storeFile = file(mushafReleaseKeystorePath!!)
+                storePassword = mushafReleaseStorePassword!!
+                keyAlias = mushafReleaseKeyAlias!!
+                keyPassword = mushafReleaseKeyPassword!!
+            }
+        }
+    }
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +46,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
+        // Keep the pubspec build number independent of per-ABI versionCode offsets.
+        buildConfigField("int", "MUSHAF_BASE_CODE", flutter.versionCode.toString())
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "id.tahfidz.tahfidz_quran"
         // You can update the following values to match your application needs.
@@ -32,9 +69,10 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Only the opt-in public release workflow can publish signed APKs.
+            // The old debug signing is retained for test-only CI builds.
+            signingConfig = signingConfigs.findByName("mushafRelease")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }
