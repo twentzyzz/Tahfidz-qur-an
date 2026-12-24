@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -24,7 +25,12 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('id'),
       supportedLocales: const [Locale('id'), Locale('en')],
-      localizationsDelegates: const [AppStrings.delegate],
+      localizationsDelegates: const [
+        AppStrings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: UpdateCheckPage(service: service),
     ));
     expect(find.byKey(const Key('mushaf-check-update')), findsOneWidget);
@@ -70,7 +76,12 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('id'),
       supportedLocales: const [Locale('id'), Locale('en')],
-      localizationsDelegates: const [AppStrings.delegate],
+      localizationsDelegates: const [
+        AppStrings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: UpdateCheckPage(service: service),
     ));
     await tester.tap(find.byKey(const Key('mushaf-check-update')));
