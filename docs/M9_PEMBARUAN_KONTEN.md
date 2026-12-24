@@ -32,7 +32,7 @@ ditinjau** dari:
    pada pembukaan halaman berikutnya dengan internet, tanpa APK baru.
 
 ## Batasan dan keamanan
-- **Belum ada panel admin (M10)**. Pengelolaan dilakukan dari GitHub web.
+- **Panel admin M10 tersedia di `admin/index.html`** untuk membuat dan memeriksa draf lewat browser. Publikasi tetap dilakukan dengan PR melalui GitHub, bukan langsung dari panel.
 - **Belum ada pembaruan kode atau APK otomatis (M11)**. Tambahan fitur Flutter
   tetap memerlukan rilis baru.
 - Perubahan isi 12 doa bawaan, teks Al-Qur'an, atau tajwid tidak dibenarkan
