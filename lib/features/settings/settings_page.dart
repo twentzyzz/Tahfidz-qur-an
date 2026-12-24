@@ -1,6 +1,7 @@
 import '../qari/qari_page.dart';
 import 'backup_page.dart';
 import 'update_check_page.dart';
+import '../../services/mushaf_update_service.dart';
 import '../../services/player_controller.dart';
 import '../../core/constants/app_colors.dart';
 
@@ -23,6 +24,13 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool busy = false;
+  late final Future<InstalledMushafVersion?> installedVersionFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    installedVersionFuture = MushafUpdateService.androidInstalledVersion();
+  }
   Future<void> chooseCity([String query = '']) async {
     final s = Session.of(context);
     final chosen = await showSearch<String>(
@@ -711,7 +719,18 @@ class _SettingsPageState extends State<SettingsPage> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _InfoPill(label: 'v1.1.0 (2)'),
+                      FutureBuilder<InstalledMushafVersion?>(
+                        future: installedVersionFuture,
+                        builder: (context, snapshot) {
+                          final version = snapshot.data;
+                          return _InfoPill(
+                            label: version == null
+                                ? 'Mushaf'
+                                : 'v' + version.name + ' (' +
+                                    version.code.toString() + ')',
+                          );
+                        },
+                      ),
                       _InfoPill(label: c.t('6 qari', '6 reciters')),
                     ],
                   ),
@@ -773,11 +792,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   SizedBox(
                     width: double.infinity,
                     child: TextButton.icon(
-                      onPressed: () => showLicensePage(
-                        context: c,
-                        applicationName: 'Mushaf',
-                        applicationVersion: '1.1.0 (2)',
-                      ),
+                      onPressed: () async {
+                        final version = await installedVersionFuture;
+                        if (!c.mounted) return;
+                        showLicensePage(
+                          context: c,
+                          applicationName: 'Mushaf',
+                          applicationVersion: version == null
+                              ? 'Mushaf'
+                              : version.name + ' (' + version.code.toString() + ')',
+                        );
+                      },
                       icon: const Icon(Icons.gavel_rounded, size: 20),
                       label: Text(
                         c.t('Lisensi font & pustaka', 'Font & library licenses'),
