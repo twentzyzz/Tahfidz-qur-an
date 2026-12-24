@@ -36,6 +36,8 @@ jobs:
         run: python3 tool/prepare_offline_model.py
       - name: Install dependencies from lockfile
         run: flutter pub get --enforce-lockfile
+      - name: Validate published content and browser admin
+        run: node --test admin/validation.test.cjs
       - name: Analyze Dart code
         run: flutter analyze
       # Cap concurrent Flutter testers so parallel startup asset loads don't
