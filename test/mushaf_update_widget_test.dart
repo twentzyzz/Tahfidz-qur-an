@@ -33,6 +33,14 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pumpAndSettle();
+    // Result cards can be below the fold and ListView builds them lazily.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('mushaf-update-status')),
+      150,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 10,
+    );
+    await tester.pumpAndSettle();
     expect(find.textContaining('Belum ada rilis resmi'), findsOneWidget);
     expect(find.textContaining('1.1.0 (2)'), findsOneWidget);
     expect(find.byKey(const Key('mushaf-open-release')), findsNothing);
@@ -68,6 +76,13 @@ void main() {
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('mushaf-update-status')),
+      150,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 10,
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('lebih baru tersedia'), findsOneWidget);
     expect(find.byKey(const Key('mushaf-open-release')), findsOneWidget);
