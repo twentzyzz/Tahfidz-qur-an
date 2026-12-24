@@ -23,6 +23,7 @@ void main() {
     );
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('id'),
+      supportedLocales: const [Locale('id'), Locale('en')],
       localizationsDelegates: const [AppStrings.delegate],
       home: UpdateCheckPage(service: service),
     ));
@@ -68,6 +69,7 @@ void main() {
     );
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('id'),
+      supportedLocales: const [Locale('id'), Locale('en')],
       localizationsDelegates: const [AppStrings.delegate],
       home: UpdateCheckPage(service: service),
     ));
