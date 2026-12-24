@@ -28,6 +28,10 @@ void main() {
     ));
     expect(find.byKey(const Key('mushaf-check-update')), findsOneWidget);
     await tester.tap(find.byKey(const Key('mushaf-check-update')));
+    // Mock HTTP uses an async stream; drain it outside the fake clock.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
     await tester.pumpAndSettle();
     expect(find.textContaining('Belum ada rilis resmi'), findsOneWidget);
     expect(find.textContaining('1.1.0 (2)'), findsOneWidget);
@@ -60,6 +64,10 @@ void main() {
       home: UpdateCheckPage(service: service),
     ));
     await tester.tap(find.byKey(const Key('mushaf-check-update')));
+    // Mock HTTP uses an async stream; drain it outside the fake clock.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
     await tester.pumpAndSettle();
     expect(find.textContaining('lebih baru tersedia'), findsOneWidget);
     expect(find.byKey(const Key('mushaf-open-release')), findsOneWidget);
