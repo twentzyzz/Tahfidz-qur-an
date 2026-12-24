@@ -46,7 +46,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
+        // Keep the pubspec build number independent of per-ABI versionCode offsets.
+        buildConfigField("int", "MUSHAF_BASE_CODE", flutter.versionCode.toString())
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "id.tahfidz.tahfidz_quran"
         // You can update the following values to match your application needs.

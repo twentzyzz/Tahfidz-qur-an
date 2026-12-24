@@ -36,7 +36,8 @@ class MainActivity : AudioServiceActivity() {
                         }
                         result.success(mapOf(
                             "name" to (info.versionName ?: ""),
-                            "code" to code
+                            "code" to code,
+                            "baseCode" to BuildConfig.MUSHAF_BASE_CODE
                         ))
                     }
                     "openOfficialReleases" -> {

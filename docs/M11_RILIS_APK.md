@@ -31,6 +31,12 @@ Pembaruan Android hanya dapat dipasang di atas instalasi lama bila:
 4. Arsitektur paket kompatibel. APK split-per-ABI bisa memiliki
    `versionCode` berbeda dari APK universal; gunakan jenis yang konsisten.
 
+Untuk membandingkan tag rilis, Mushaf memakai nomor build dasar dari
+`flutter.versionCode` sebelum penambahan kode arsitektur. Misalnya,
+`v1.2.0+4` terdeteksi lebih baru dari `1.2.0+3` pada APK universal maupun
+APK per arsitektur. Nomor yang tampil di Pengaturan tetap `versionCode`
+Android dari APK terpasang.
+
 **Penting:** Instalasi Mushaf dari APK GitHub Actions terdahulu yang memakai
 debug key mungkin **tidak bisa** diperbarui langsung dengan APK publik
 yang ditandatangani kunci produksi baru. Sebelum beralih, buat
