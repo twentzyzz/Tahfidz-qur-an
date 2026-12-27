@@ -1,0 +1,138 @@
+name: Publish signed Mushaf release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag matching pubspec.yaml exactly, e.g. v1.2.0+3"
+        required: true
+        type: string
+      confirmation:
+        description: "Type RELEASE to confirm publishing a public APK release"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-mushaf-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # No automatic publishing on pushes, pull requests or tags.
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'RELEASE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v6
+
+      - name: Verify the release version and tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^version: //p' pubspec.yaml)
+          if [[ -z "$VERSION" || "$RELEASE_TAG" != "v$VERSION" ]]; then
+            echo "::error::Release tag must equal v<pubspec version> (current: v$VERSION)."
+            exit 1
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]; then
+            echo "::error::pubspec version must be semantic version with build number."
+            exit 1
+          fi
+
+      - name: Configure Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Configure production release signing (no debug fallback)
+        env:
+          MUSHAF_RELEASE_KEYSTORE_BASE64: ${{ secrets.MUSHAF_RELEASE_KEYSTORE_BASE64 }}
+          MUSHAF_RELEASE_STORE_PASSWORD: ${{ secrets.MUSHAF_RELEASE_STORE_PASSWORD }}
+          MUSHAF_RELEASE_KEY_ALIAS: ${{ secrets.MUSHAF_RELEASE_KEY_ALIAS }}
+          MUSHAF_RELEASE_KEY_PASSWORD: ${{ secrets.MUSHAF_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MUSHAF_RELEASE_KEYSTORE_BASE64" || -z "$MUSHAF_RELEASE_STORE_PASSWORD" || -z "$MUSHAF_RELEASE_KEY_ALIAS" || -z "$MUSHAF_RELEASE_KEY_PASSWORD" ]]; then
+            echo "::error::Missing one or more MUSHAF_RELEASE_* GitHub Actions secrets; no APK was published."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/mushaf-release.jks"
+          umask 077
+          printf '%s' "$MUSHAF_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          echo "MUSHAF_RELEASE_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "MUSHAF_REQUIRE_RELEASE_SIGNING=true" >> "$GITHUB_ENV"
+
+      - name: Prepare verified offline AI model
+        run: python3 tool/prepare_offline_model.py
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Validate all content and run tests
+        run: |
+          node --test admin/validation.test.cjs
+          flutter analyze
+          flutter test --concurrency=3 --timeout=2m
+
+      - name: Build production-signed universal APK
+        env:
+          MUSHAF_RELEASE_STORE_PASSWORD: ${{ secrets.MUSHAF_RELEASE_STORE_PASSWORD }}
+          MUSHAF_RELEASE_KEY_ALIAS: ${{ secrets.MUSHAF_RELEASE_KEY_ALIAS }}
+          MUSHAF_RELEASE_KEY_PASSWORD: ${{ secrets.MUSHAF_RELEASE_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release
+          mkdir -p release-assets
+          cp build/app/outputs/flutter-apk/app-release.apk release-assets/Mushaf-universal.apk
+
+      - name: Build production-signed split APKs
+        env:
+          MUSHAF_RELEASE_STORE_PASSWORD: ${{ secrets.MUSHAF_RELEASE_STORE_PASSWORD }}
+          MUSHAF_RELEASE_KEY_ALIAS: ${{ secrets.MUSHAF_RELEASE_KEY_ALIAS }}
+          MUSHAF_RELEASE_KEY_PASSWORD: ${{ secrets.MUSHAF_RELEASE_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --split-per-abi
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk release-assets/Mushaf-arm64.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk release-assets/Mushaf-arm32.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk release-assets/Mushaf-x86_64.apk
+
+      - name: Verify signatures and write checksums
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          for apk in release-assets/*.apk; do
+            "$APKSIGNER" verify --verbose "$apk"
+          done
+          cd release-assets
+          sha256sum ./*.apk > SHA256SUMS.txt
+
+      - name: Publish public GitHub Release with signed APKs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" \
+            release-assets/Mushaf-arm64.apk \
+            release-assets/Mushaf-arm32.apk \
+            release-assets/Mushaf-x86_64.apk \
+            release-assets/Mushaf-universal.apk \
+            release-assets/SHA256SUMS.txt \
+            --title "Mushaf $RELEASE_TAG" \
+            --target "$GITHUB_SHA" \
+            --notes "Mushaf Android release. APKs are production-signed. Back up progress before changing from earlier test builds; Android requires the same certificate for upgrades." \
+            --latest
